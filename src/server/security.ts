@@ -61,7 +61,6 @@ export function validateSubdomain(value: unknown): string | null {
   const candidate = value.trim().toLowerCase();
   if (candidate.length < 1 || candidate.length > 63) return null;
   if (!/^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/.test(candidate)) return null;
-  if (candidate.includes("--") && candidate.length > 63) return null;
   if (RESERVED_SUBDOMAINS.has(candidate)) return null;
   return candidate;
 }
@@ -98,5 +97,17 @@ export function redactSecrets<T>(value: T, depth = 0): T {
 /** Validates an IP address provided by the client (for the rate-limit whitelist). */
 export function isValidIp(value: unknown): value is string {
   if (typeof value !== "string") return false;
-  return /^(?:\d{1,3}\.){3}\d{1,3}$/.test(value) || /^[0-9a-f:]+$/i.test(value);
+  const v = value.trim();
+  const ipv4 = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(v);
+  if (ipv4) {
+    return ipv4.slice(1).every((octet) => {
+      const n = Number(octet);
+      return n >= 0 && n <= 255;
+    });
+  }
+  if (/^[0-9a-f:]+$/i.test(v) && v.includes(":")) {
+    if (v.split("::").length > 2) return false;
+    return true;
+  }
+  return false;
 }

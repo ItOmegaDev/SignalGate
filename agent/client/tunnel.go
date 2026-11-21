@@ -107,6 +107,9 @@ func (c *TunnelClient) buildTLSConfig() (*tls.Config, error) {
 		cfg.RootCAs = pool
 	}
 	cfg.InsecureSkipVerify = c.insecureSkipVerify
+	if c.insecureSkipVerify {
+		log.Printf("[AGENT][WARN] TLS verification disabled (InsecureSkipVerify=true). Use only for local testing.")
+	}
 	return cfg, nil
 }
 

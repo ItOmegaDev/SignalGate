@@ -34,7 +34,8 @@ Data at rest lives in Firestore and is accessed only through the Firebase Admin 
 - **Input validation:** subdomains, ports, protocols, IPs, paths, query shape, document collections.
 - **Output hygiene:** credentials redacted from users/collections; generic error messages.
 - **Limits:** 1 MB JSON bodies, 64 KB tunnel frames, 10 s handshake deadline.
-- **Transport hardening:** TLS 1.2 minimum, SNI certificate manager, security headers/CSP in production.
+- **Transport hardening:** TLS 1.2 minimum, SNI certificate manager, security headers/CSP in production, HSTS in production.
+- **Control-plane hardening:** per-IP sliding-window rate limit (300 req/min), auth-failure lockout (10 failures / 5 min -> 15 min), request correlation id, generic errors, no stack-trace leaks.
 - **Supply chain:** committed lockfiles, pinned Go module set, CI secret scanning and tests.
 
 ## Deployment checklist

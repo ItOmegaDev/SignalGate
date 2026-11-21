@@ -346,8 +346,13 @@ app.use((req, res, next) => {
   res.setHeader("X-Frame-Options", "DENY");
   res.setHeader("Referrer-Policy", "no-referrer");
   res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+  // Request correlation id for log tracing.
+  const requestId = (req.headers["x-request-id"] as string) || Math.random().toString(36).slice(2) + Date.now().toString(36);
+  res.setHeader("X-Request-Id", requestId);
+  (req as any).requestId = requestId;
 
   if (process.env.NODE_ENV === "production") {
+    res.setHeader("Strict-Transport-Security", "max-age=63072000; includeSubDomains");
     res.setHeader(
       "Content-Security-Policy",
       [
@@ -397,10 +402,76 @@ app.get("/api/health", (_req, res) => {
  * - Without a key: the API is reachable only from loopback and mutations must
  *   carry the custom `X-EdgeProxy-CSRF: 1` header (blocks drive-by browser CSRF).
  */
+// ==========================================
+// Per-IP rate limiting + auth failure lockout (deny by default)
+// ==========================================
+const RATE_LIMIT_WINDOW_MS = 60_000;
+const RATE_LIMIT_MAX_PER_IP = 300;
+const AUTH_FAILURE_WINDOW_MS = 5 * 60_000;
+const AUTH_FAILURE_THRESHOLD = 10;
+const AUTH_LOCKOUT_MS = 15 * 60_000;
+
+const rateBuckets = new Map<string, number[]>();
+const authFailures = new Map<string, number[]>();
+const authLockouts = new Map<string, number>();
+
+function clientIp(req: http.IncomingMessage): string {
+  // trust proxy is disabled; use the direct socket address.
+  return req.socket.remoteAddress || "unknown";
+}
+
+function checkIpRateLimit(ip: string): boolean {
+  const now = Date.now();
+  const bucket = (rateBuckets.get(ip) || []).filter((t) => now - t < RATE_LIMIT_WINDOW_MS);
+  if (bucket.length >= RATE_LIMIT_MAX_PER_IP) {
+    rateBuckets.set(ip, bucket);
+    return false;
+  }
+  bucket.push(now);
+  rateBuckets.set(ip, bucket);
+  return true;
+}
+
+function isLockedOut(ip: string): boolean {
+  const until = authLockouts.get(ip);
+  if (!until) return false;
+  if (Date.now() >= until) {
+    authLockouts.delete(ip);
+    authFailures.delete(ip);
+    return false;
+  }
+  return true;
+}
+
+function recordAuthFailure(ip: string): void {
+  const now = Date.now();
+  const failures = (authFailures.get(ip) || []).filter((t) => now - t < AUTH_FAILURE_WINDOW_MS);
+  failures.push(now);
+  authFailures.set(ip, failures);
+  if (failures.length >= AUTH_FAILURE_THRESHOLD) {
+    authLockouts.set(ip, now + AUTH_LOCKOUT_MS);
+    console.warn(`[Auth] IP ${ip} locked out for ${AUTH_LOCKOUT_MS / 60000}m after ${failures.length} failures`);
+  }
+}
+
+// Apply per-IP rate limiting to every /api request.
 app.use("/api", (req, res, next) => {
+  const ip = clientIp(req);
+  if (isLockedOut(ip)) {
+    return res.status(429).json({ error: "Too many failed authentication attempts. Try again later." });
+  }
+  if (!checkIpRateLimit(ip)) {
+    return res.status(429).setHeader("Retry-After", "60").json({ error: "Rate limit exceeded" });
+  }
+  next();
+});
+
+app.use("/api", (req, res, next) => {
+  const ip = clientIp(req);
   if (API_KEY) {
     const presented = extractBearer(req.headers.authorization);
     if (!presented || !timingSafeEqual(presented, API_KEY)) {
+      recordAuthFailure(ip);
       return res.status(401).json({ error: "Unauthorized" });
     }
     return next();

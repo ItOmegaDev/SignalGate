@@ -36,7 +36,7 @@ export default function App() {
       const v = localStorage.getItem('edgeproxy.theme');
       if (v === 'light' || v === 'dark') return v;
     } catch {}
-    return 'light';
+    return 'dark';
   });
   const [currentTab, setCurrentTab] = useState<string>('topology');
   const [isTuiMode, setIsTuiMode] = useState<boolean>(false);
@@ -416,7 +416,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[var(--paper)] text-[var(--ink)] flex flex-col font-[var(--sans)] selection:bg-[var(--accent)] selection:text-[var(--accent-ink)]">
+    <div className="min-h-screen bg-[var(--paper)] text-[var(--ink)] flex flex-col font-[var(--sans)] selection:bg-[var(--accent)] selection:text-[var(--accent-ink)] grid-bg">
       {/* Top Navbar */}
       <Navbar
         currentTab={currentTab}
