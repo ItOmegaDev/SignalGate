@@ -116,7 +116,6 @@ export const SignalScope: React.FC<SignalScopeProps> = ({ telemetry, language })
             fill="var(--signal)"
           />
         </svg>
-        <div className="scope-sweep" aria-hidden="true" />
       </div>
       <div className="flex justify-between mt-1.5 font-[var(--mono)] text-[10px] uppercase tracking-wider text-[var(--faint)]">
         <span>-60s</span>
