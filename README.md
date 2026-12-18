@@ -130,6 +130,21 @@ All settings are environment variables; see [`.env.example`](.env.example).
 | `FIREBASE_PROJECT_ID` | Project ID for ADC (or explicit project selection). |
 | `SEED_ADMIN_API_KEY` | Optional first admin record; only its hash is stored. |
 | `GEMINI_API_KEY` | Optional server-side AI diagnostics. |
+| `SIGNALGATE_AUTO_UPDATE` | Auto-update from GitHub (default `true`). |
+| `SIGNALGATE_UPDATE_REPO` | GitHub `owner/repo` allowed as update origin (default `ItOmegaDev/SignalGate`). |
+| `SIGNALGATE_UPDATE_BRANCH` | Branch to track (default `main`). |
+| `SIGNALGATE_UPDATE_INTERVAL_MS` | Poll interval in ms (default `300000`, minimum `30000`). |
+
+### Automatic updates
+
+The control plane checks `origin` against `https://github.com/ItOmegaDev/SignalGate` (override with `SIGNALGATE_UPDATE_REPO` / `SIGNALGATE_UPDATE_BRANCH`) on startup and then every 5 minutes:
+
+1. `git fetch` the configured branch and compare with `HEAD`.
+2. If the working tree is dirty or the local branch has commits not on origin, the update is **blocked** (nothing is overwritten).
+3. Otherwise it fast-forwards, runs `npm ci` when lockfiles changed, rebuilds the dashboard and Go binaries with `make build-*`, and restarts the control plane.
+4. A failed build rolls the checkout back to the previous commit.
+
+Status and manual triggers: `GET /api/update/status`, `POST /api/update/check`. Set `SIGNALGATE_AUTO_UPDATE=false` to disable; for container deployments opt into a read-only git checkout or run the updater outside Docker.
 
 ### Authentication model
 
@@ -252,11 +267,11 @@ See [`SECURITY.md`](SECURITY.md) for the threat model and deployment checklist.
 
 ## License
 
-[MIT](LICENSE)
+[PolyForm Noncommercial 1.0.0](LICENSE) - source-available. You may use, copy, modify and share SignalGate for noncommercial purposes; selling the software or a derivative, or using it commercially, requires a separate commercial license from the author.
 
 ---
 
-Made by **ItOmegaDev** · https://github.com/ItOmegaDev/SignalGate
+Made by **ItOmegaDev**
 
 ---
 
@@ -273,6 +288,8 @@ npm ci && make build
 ./bin/signalgate-gateway -http-port 8080 -tls-port 8443 -tunnel-port 4242
 npm run dev
 ```
+
+Автооновлення: панель перевіряє `origin/main` GitHub-репозиторію на старті й кожні 5 хвилин, робить fast-forward, перезбирає дашборд і Go-бінарники та перезапускається. Локальні зміни або розбіжна історія блокують оновлення; невдала збірка відкочується. Вимкнути: `SIGNALGATE_AUTO_UPDATE=false`.
 
 Важливо:
 

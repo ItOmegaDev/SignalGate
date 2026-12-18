@@ -6,6 +6,7 @@ import path from "path";
 import net from "net";
 import crypto from "crypto";
 import os from "os";
+import { spawn } from "child_process";
 import { WebSocketServer, WebSocket } from "ws";
 import type { Duplex } from "stream";
 import { createServer as createViteServer } from "vite";
@@ -24,6 +25,7 @@ import {
   dbGetCertificates,
   dbSaveCertificate,
 } from "./src/server/db";
+import { createUpdater, type Updater } from "./src/server/updater";
 import {
   MIN_API_KEY_LENGTH,
   extractBearer,
@@ -611,6 +613,28 @@ app.get("/api/status", (req, res) => {
     database: dbGetStatus(),
     telemetry,
   });
+});
+
+// Automatic GitHub updater: checks 2s after startup and then every 5 minutes.
+let updater: Updater | null = null;
+
+app.get("/api/update/status", (_req, res) => {
+  if (!updater) {
+    return res.json({
+      enabled: false,
+      status: "disabled",
+      message: "Updater not started",
+    });
+  }
+  res.json(updater.getStatus());
+});
+
+app.post("/api/update/check", async (_req, res) => {
+  if (!updater) {
+    return res.status(503).json({ error: "Updater not started" });
+  }
+  const result = await updater.checkAndApply();
+  res.json(result);
 });
 
 // Sync the allowed tunnel set (subdomain + token hash) to the Go gateway.
@@ -1391,6 +1415,25 @@ app.use((err: any, _req: express.Request, res: express.Response, next: express.N
   res.status(500).json({ error: "Internal server error" });
 });
 
+/**
+ * Replaces the current control-plane process with a fresh copy after an update.
+ * Uses spawn/execFile semantics with an argv array (no shell), preserves the
+ * original Node/tsx invocation and waits for the HTTP server to close so the
+ * replacement can bind the same port.
+ */
+async function restartControlPlane(): Promise<void> {
+  const closeServer = () => new Promise<void>((resolve) => server.close(() => resolve()));
+  await Promise.race([closeServer(), new Promise((resolve) => setTimeout(resolve, 2_000))]);
+  const child = spawn(process.execPath, [...process.execArgv, ...process.argv.slice(1)], {
+    cwd: process.cwd(),
+    env: process.env,
+    detached: true,
+    stdio: "inherit",
+  });
+  child.unref();
+  setTimeout(() => process.exit(0), 250);
+}
+
 // Vite Middleware & SPA Static Fallback
 async function start() {
   await initDb();
@@ -1424,6 +1467,12 @@ async function start() {
     if (!GATEWAY_INTERNAL_SECRET) {
       console.log("[Gateway] SIGNALGATE_INTERNAL_SECRET not set: tunnel/cert IPC sync disabled.");
     }
+    updater = createUpdater({ onRestart: restartControlPlane });
+    updater.start();
+    const u = updater.getStatus();
+    console.log(
+      `[Updater] ${u.enabled ? `auto-update enabled (${u.repo}@${u.branch}, every ${Math.round(u.intervalMs / 1000)}s)` : "disabled"}`,
+    );
   });
 }
 

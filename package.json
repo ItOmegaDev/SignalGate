@@ -11,7 +11,8 @@
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
-    "test": "tsx --test src/server/*.test.ts"
+    "test": "tsx --test src/server/*.test.ts",
+    "update:check": "tsx -e \"import { createUpdater } from './src/server/updater'; const u=createUpdater(); u.checkAndApply().then((s)=>{console.log(JSON.stringify(s,null,2)); process.exit(s.status==='error'?1:0);});\""
   },
   "dependencies": {
     "@google/genai": "^2.4.0",
@@ -36,5 +37,6 @@
     "tsx": "^4.21.0",
     "typescript": "~5.8.2",
     "vite": "^6.2.3"
-  }
+  },
+  "license": "PolyForm-Noncommercial-1.0.0"
 }
