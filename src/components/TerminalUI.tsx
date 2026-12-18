@@ -335,7 +335,7 @@ export const TerminalUI: React.FC<TerminalUIProps> = ({
 
       {activePane === 'certs' && (
  <div className="border border-[var(--ok)] p-3 bg-[var(--paper)] space-y-2">
-          <div className="text-[var(--accent)] font-bold">ACME V2 SSL CERTIFICATES</div>
+          <div className="text-[var(--accent)] font-bold">TLS CERTIFICATES</div>
           <div className="space-y-2 text-[11px]">
             {certificates.length === 0 ? (
               <div className="py-4 text-center text-[var(--muted)] italic">
@@ -361,7 +361,10 @@ export const TerminalUI: React.FC<TerminalUIProps> = ({
       {/* Terminal Footer */}
       <div className="mt-4 pt-3 border-t border-[var(--ok)] text-[var(--muted)] text-[10px] flex flex-col sm:flex-row items-center justify-between gap-2">
         <div>Shortcuts: [1] Overview [2] Tunnels [3] Logs [4] Shield [5] Certs [A] Attack [Q] Exit</div>
-        <div>OmegaProxy/v2.4 (built with Go/Rust async runtime)</div>
+        <div className="flex items-center">
+          <span>OmegaProxy v1.0.0</span>
+          <span className="term-cursor" aria-hidden="true" />
+        </div>
       </div>
     </div>
   );

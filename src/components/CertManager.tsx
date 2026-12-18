@@ -188,10 +188,11 @@ export const CertManager: React.FC<CertManagerProps> = ({
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {certificates.map((cert) => (
+          {certificates.map((cert, idx) => (
             <div
               key={cert.id}
- className="bg-[var(--paper-2)]/90 border border-[var(--line)] hover:border-[var(--line)] p-5 space-y-4 font-mono text-xs transition-colors"
+              style={{ animationDelay: `${Math.min(idx, 6) * 45}ms` }}
+ className="row-in bg-[var(--paper-2)]/90 border border-[var(--line)] hover:border-[var(--line)] p-5 space-y-4 font-mono text-xs transition-colors"
             >
               <div className="flex items-start justify-between">
                 <div>

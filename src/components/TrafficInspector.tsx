@@ -221,7 +221,7 @@ export const TrafficInspector: React.FC<TrafficInspectorProps> = ({
                     <tr
                       key={req.id}
                       onClick={() => setSelectedRequest(req)}
-                      className={`cursor-pointer transition-colors ${
+                      className={`row-in cursor-pointer transition-colors ${
                         isSelected
                           ? 'bg-[var(--accent-soft)]/40 border-l-2 border-[var(--ok)]'
                           : 'hover:bg-[var(--paper-2)]/60'

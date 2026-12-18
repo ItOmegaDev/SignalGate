@@ -16,6 +16,7 @@ import {
   Sparkles
 } from 'lucide-react';
 import { TelemetryMetrics, Tunnel, ProtocolType } from '../types';
+import { SignalScope } from './SignalScope';
 
 interface MeshTopologyProps {
   telemetry: TelemetryMetrics;
@@ -130,6 +131,9 @@ export const MeshTopology: React.FC<MeshTopologyProps> = ({
     return `${(bps / 1024).toFixed(1)} KB/s`;
   };
 
+  // Only animate packets when there is real traffic or an active trace.
+  const hasFlow = telemetry.currentRps > 0 || isTracing || tunnels.some((tun) => tun.status === 'online');
+
   return (
     <div className="space-y-6">
       {/* Top Header & Quick Metrics Bar */}
@@ -211,6 +215,9 @@ export const MeshTopology: React.FC<MeshTopologyProps> = ({
             </div>
           </div>
         </div>
+        <div className="mt-3">
+          <SignalScope telemetry={telemetry} language={language} />
+        </div>
       </div>
 
       {/* Main Architecture Diagram (2 Blocks Connected by Encrypted Tunnel) */}
@@ -234,7 +241,10 @@ export const MeshTopology: React.FC<MeshTopologyProps> = ({
 
           {/* Animated Flow Arrow 1 */}
           <div className="flex flex-col items-center justify-center">
-            <div className="h-6 w-0.5 bg-[var(--signal)]"></div>
+            <div className={`h-10 w-0.5 bg-[var(--signal)] flow-connector ${hasFlow ? 'is-active' : ''}`}>
+              <span className="flow-packet" />
+              <span className="flow-packet" />
+            </div>
             <ArrowDown className="w-5 h-5 text-[var(--accent)] -mt-1" />
           </div>
 
@@ -350,7 +360,10 @@ export const MeshTopology: React.FC<MeshTopologyProps> = ({
 
           {/* Animated Flow Arrow 2 */}
           <div className="flex flex-col items-center justify-center">
-            <div className="h-6 w-0.5 bg-[var(--signal)]"></div>
+            <div className={`h-10 w-0.5 bg-[var(--signal)] flow-connector ${hasFlow ? 'is-active' : ''}`}>
+              <span className="flow-packet" />
+              <span className="flow-packet" />
+            </div>
             <ArrowDown className="w-5 h-5 text-[var(--signal)] -mt-1" />
           </div>
 
@@ -453,18 +466,26 @@ export const MeshTopology: React.FC<MeshTopologyProps> = ({
             disabled={isTracing}
  className="flex items-center gap-2 px-4 py-2 bg-[var(--signal)] hover:brightness-110 text-[var(--signal-ink)] text-xs font-mono font-bold transition-colors disabled:opacity-50"
           >
-            <Zap className={`w-3.5 h-3.5 ${isTracing ? 'animate-bounce text-[var(--warn)]' : ''}`} />
+            <Zap className={`w-3.5 h-3.5 ${isTracing ? 'animate-pulse-ring text-[var(--warn)]' : ''}`} />
             <span>{isTracing ? t.tracing : t.runTraceBtn}</span>
           </button>
+        </div>
+
+        {/* Trace progress: scales with the current stage */}
+        <div className="h-0.5 w-full bg-[var(--line)] overflow-hidden">
+          <div
+            className="h-full w-full bg-[var(--signal)] trace-progress"
+            style={{ transform: `scaleX(${activeTraceStep ? activeTraceStep / 6 : 0})` }}
+          />
         </div>
 
         {/* 6 Stage Horizontal / Grid Flow */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 font-mono text-xs">
           {/* Stage 1: Ingress Listener */}
           <div
- className={`p-3.5 border transition-colors ${
+ className={`p-3.5 border trace-stage ${
               activeTraceStep === 1
-                ? 'bg-[var(--accent-soft)]/80 border-[var(--ok)]  scale-[1.02]'
+                ? 'bg-[var(--accent-soft)]/80 border-[var(--ok)] is-active'
                 : activeTraceStep && activeTraceStep > 1
                 ? 'bg-[var(--paper-2)] border-[var(--line)] opacity-90'
                 : 'bg-[var(--paper)]/60 border-[var(--line)]'
@@ -484,9 +505,9 @@ export const MeshTopology: React.FC<MeshTopologyProps> = ({
 
           {/* Stage 2: TLS Termination */}
           <div
- className={`p-3.5 border transition-colors ${
+ className={`p-3.5 border trace-stage ${
               activeTraceStep === 2
-                ? 'bg-[var(--accent-soft)]/80 border-[var(--ok)]  scale-[1.02]'
+                ? 'bg-[var(--accent-soft)]/80 border-[var(--ok)] is-active'
                 : activeTraceStep && activeTraceStep > 2
                 ? 'bg-[var(--paper-2)] border-[var(--line)] opacity-90'
                 : 'bg-[var(--paper)]/60 border-[var(--line)]'
@@ -506,9 +527,9 @@ export const MeshTopology: React.FC<MeshTopologyProps> = ({
 
           {/* Stage 3: Rate Limiting & Shield */}
           <div
- className={`p-3.5 border transition-colors ${
+ className={`p-3.5 border trace-stage ${
               activeTraceStep === 3
-                ? 'bg-[var(--accent-soft)]/80 border-[var(--ok)]  scale-[1.02]'
+                ? 'bg-[var(--accent-soft)]/80 border-[var(--ok)] is-active'
                 : activeTraceStep && activeTraceStep > 3
                 ? 'bg-[var(--paper-2)] border-[var(--line)] opacity-90'
                 : 'bg-[var(--paper)]/60 border-[var(--line)]'
@@ -528,9 +549,9 @@ export const MeshTopology: React.FC<MeshTopologyProps> = ({
 
           {/* Stage 4: Multiplexing Router */}
           <div
- className={`p-3.5 border transition-colors ${
+ className={`p-3.5 border trace-stage ${
               activeTraceStep === 4
-                ? 'bg-[var(--accent-soft)]/80 border-[var(--ok)]  scale-[1.02]'
+                ? 'bg-[var(--accent-soft)]/80 border-[var(--ok)] is-active'
                 : activeTraceStep && activeTraceStep > 4
                 ? 'bg-[var(--paper-2)] border-[var(--line)] opacity-90'
                 : 'bg-[var(--paper)]/60 border-[var(--line)]'
@@ -550,9 +571,9 @@ export const MeshTopology: React.FC<MeshTopologyProps> = ({
 
           {/* Stage 5: Encrypted Tunnel */}
           <div
- className={`p-3.5 border transition-colors ${
+ className={`p-3.5 border trace-stage ${
               activeTraceStep === 5
-                ? 'bg-[var(--accent-soft)]/80 border-[var(--ok)]  scale-[1.02]'
+                ? 'bg-[var(--accent-soft)]/80 border-[var(--ok)] is-active'
                 : activeTraceStep && activeTraceStep > 5
                 ? 'bg-[var(--paper-2)] border-[var(--line)] opacity-90'
                 : 'bg-[var(--paper)]/60 border-[var(--line)]'
@@ -572,9 +593,9 @@ export const MeshTopology: React.FC<MeshTopologyProps> = ({
 
           {/* Stage 6: Local Demux & Reverse Proxy */}
           <div
- className={`p-3.5 border transition-colors ${
+ className={`p-3.5 border trace-stage ${
               activeTraceStep === 6
-                ? 'bg-[var(--accent-soft)]/80 border-[var(--ok)]  scale-[1.02]'
+                ? 'bg-[var(--accent-soft)]/80 border-[var(--ok)] is-active'
                 : 'bg-[var(--paper)]/60 border-[var(--line)]'
             }`}
           >

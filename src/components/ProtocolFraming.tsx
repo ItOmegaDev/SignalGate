@@ -344,8 +344,16 @@ export const ProtocolFraming: React.FC<ProtocolFramingProps> = ({ language }) =>
               </div>
 
               {/* Hex Dump Formatted Display */}
- <div className="p-2.5 bg-[var(--paper-2)]/90 border border-[var(--line)] text-xs overflow-x-auto text-[var(--accent)] font-mono select-all">
-                {selectedFrame.hexDump}
+ <div className="p-2.5 bg-[var(--paper-2)]/90 border border-[var(--line)] text-xs overflow-x-auto text-[var(--accent)] font-mono select-all flex flex-wrap gap-x-1.5 gap-y-0.5">
+                {selectedFrame.hexDump.split(' ').map((byte, i) => (
+                  <span
+                    key={`${selectedFrame.id}-${i}`}
+                    className="byte-cell"
+                    style={{ animationDelay: `${Math.min(i, 32) * 7}ms` }}
+                  >
+                    {byte}
+                  </span>
+                ))}
               </div>
 
               <div className="grid grid-cols-3 gap-2 text-[11px] pt-1 text-[var(--muted)]">
@@ -396,7 +404,7 @@ export const ProtocolFraming: React.FC<ProtocolFramingProps> = ({ language }) =>
               <div
                 key={frame.id}
                 onClick={() => setSelectedFrame(frame)}
- className={`p-3 border font-mono text-xs cursor-pointer transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${
+ className={`row-in p-3 border font-mono text-xs cursor-pointer transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${
                   isSelected
                     ? 'bg-[var(--paper-2)]/90 border-[var(--ok)]'
                     : 'bg-[var(--paper)]/60 border-[var(--line)]/80 hover:border-[var(--line)]'

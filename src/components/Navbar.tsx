@@ -161,8 +161,9 @@ export const Navbar: React.FC<NavbarProps> = ({
       {/* Instrument bezel: brand, live readings, controls */}
       <div className="px-[var(--gutter)] py-2.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-[var(--line)]">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="relative flex items-center justify-center w-8 h-8 border border-[var(--line-strong)] shrink-0" aria-hidden="true">
-            <Radio className="w-4 h-4 text-[var(--signal)]" />
+          <div className="relative flex items-center justify-center w-8 h-8 border border-[var(--line-strong)] shrink-0 overflow-hidden" aria-hidden="true">
+            <span className="logo-sweep" />
+            <Radio className="w-4 h-4 text-[var(--signal)] relative" />
             <span className={`absolute -top-0.5 -right-0.5 w-1.5 h-1.5 ${isWsConnected ? 'bg-[var(--signal)]' : 'bg-[var(--warn)]'}`} />
           </div>
           <div className="min-w-0">
@@ -172,7 +173,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             </div>
             <div className="flex items-center gap-2 mt-1 font-[var(--mono)] text-[10px] tracking-wider text-[var(--muted)] uppercase">
               <span className={`inline-flex items-center gap-1 ${isWsConnected ? 'text-[var(--ok)]' : 'text-[var(--warn)]'}`}>
-                <span className={`w-1.5 h-1.5 ${isWsConnected ? 'bg-[var(--ok)]' : 'bg-[var(--warn)]'}`} />
+                <span className={`live-dot w-1.5 h-1.5 ${isWsConnected ? 'bg-[var(--ok)] is-live' : 'bg-[var(--warn)] is-down'}`} />
                 {isWsConnected ? t.linkLive : t.linkDown}
               </span>
             </div>
@@ -260,7 +261,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
       {/* Auth drawer */}
       {authOpen && (
-        <div className="px-[var(--gutter)] py-3 border-b border-[var(--line)] bg-[var(--surface)]">
+        <div className="drawer-in px-[var(--gutter)] py-3 border-b border-[var(--line)] bg-[var(--surface)]">
           <div className="flex flex-col sm:flex-row sm:items-end gap-3">
             <div className="flex-1">
               <label className="micro block mb-1" htmlFor="auth-key">{t.authKey}</label>
@@ -313,10 +314,11 @@ export const Navbar: React.FC<NavbarProps> = ({
                     setCurrentTab(item.id);
                   }}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`flex items-center gap-1.5 px-2.5 py-1.5 text-xs whitespace-nowrap border-b-2 transition-colors ${
+                  data-active={isActive ? 'true' : 'false'}
+                  className={`nav-tab flex items-center gap-1.5 px-2.5 py-1.5 text-xs whitespace-nowrap transition-colors ${
                     isActive
-                      ? 'border-[var(--signal)] text-[var(--signal)]'
-                      : 'border-transparent text-[var(--muted)] hover:text-[var(--text)]'
+                      ? 'text-[var(--signal)]'
+                      : 'text-[var(--muted)] hover:text-[var(--text)]'
                   }`}
                 >
                   <Icon className="w-3.5 h-3.5 shrink-0" />

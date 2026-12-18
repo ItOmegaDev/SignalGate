@@ -292,14 +292,15 @@ export const TunnelsView: React.FC<TunnelsViewProps> = ({
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {filteredTunnels.map((tunnel) => {
+          {filteredTunnels.map((tunnel, idx) => {
           const publicUrl = `https://${tunnel.subdomain}.edgeproxy.mesh`;
           const isOnline = tunnel.status === 'online';
 
           return (
             <div
               key={tunnel.id}
- className={`bg-[var(--paper-2)]/90 border p-4 transition-colors ${
+              style={{ animationDelay: `${Math.min(idx, 6) * 45}ms` }}
+ className={`row-in bg-[var(--paper-2)]/90 border p-4 transition-colors ${
                 isOnline ? 'border-[var(--line)] hover:border-[var(--line)]' : 'border-[var(--line)]/50 opacity-60'
               }`}
             >

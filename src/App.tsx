@@ -434,7 +434,9 @@ export default function App() {
       />
 
       {/* Main Content Area */}
-      <main className="flex-1 max-w-[1440px] w-full mx-auto px-[var(--gutter)] py-6 space-y-6">
+      <main className="flex-1 max-w-[1440px] w-full mx-auto px-[var(--gutter)] py-6">
+        <div className="scan-beam" aria-hidden="true" />
+        <div key={isTuiMode ? 'tui' : currentTab} className="view-enter">
         {isTuiMode ? (
           <TerminalUI
             telemetry={telemetry}
@@ -520,6 +522,7 @@ export default function App() {
             )}
           </>
         )}
+        </div>
       </main>
 
       {/* Footer */}

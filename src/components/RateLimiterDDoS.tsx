@@ -177,6 +177,13 @@ export const RateLimiterDDoS: React.FC<RateLimiterDDoSProps> = ({
               >
                 {/* Surface wave */}
                 <div className="absolute top-0 left-0 right-0 h-1 bg-[var(--surface)]/40"></div>
+                {tokenPercent > 0 && (
+                  <>
+                    <span className="bucket-bubble" style={{ left: '22%', animationDelay: '0s' }} />
+                    <span className="bucket-bubble" style={{ left: '54%', animationDelay: '0.8s' }} />
+                    <span className="bucket-bubble" style={{ left: '78%', animationDelay: '1.5s' }} />
+                  </>
+                )}
               </div>
             </div>
 
