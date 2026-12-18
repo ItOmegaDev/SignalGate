@@ -45,33 +45,33 @@ import {
 const PORT = Number(process.env.PORT) || 3000;
 const HOST = process.env.HOST?.trim() || "127.0.0.1";
 // Legacy single-key credential; still supported and treated as an admin.
-const LEGACY_API_KEY = process.env.EDGEPROXY_API_KEY?.trim() || "";
-const API_USERS_RAW = process.env.EDGEPROXY_API_KEYS?.trim() || "";
+const LEGACY_API_KEY = process.env.SIGNALGATE_API_KEY?.trim() || "";
+const API_USERS_RAW = process.env.SIGNALGATE_API_KEYS?.trim() || "";
 const API_USERS: ApiUser[] = parseApiUsers(API_USERS_RAW);
 if (LEGACY_API_KEY) {
   API_USERS.push({ name: "admin", key: LEGACY_API_KEY, role: "admin" });
 }
 if (API_USERS_RAW && API_USERS.length === 0) {
   console.error(
-    "[FATAL] EDGEPROXY_API_KEYS is set but contains no valid entries. " +
+    "[FATAL] SIGNALGATE_API_KEYS is set but contains no valid entries. " +
       `Expected comma-separated name:key[:admin|viewer], keys >= ${MIN_API_KEY_LENGTH} URL-safe chars.`,
   );
   process.exit(1);
 }
 if (API_USERS.length === 0 && API_USERS_RAW) {
-  console.error("[FATAL] EDGEPROXY_API_KEYS contains no valid credentials.");
+  console.error("[FATAL] SIGNALGATE_API_KEYS contains no valid credentials.");
   process.exit(1);
 }
 const AUTH_ENABLED = API_USERS.length > 0;
-const TOTP_SECRET = process.env.EDGEPROXY_TOTP_SECRET?.trim() || "";
+const TOTP_SECRET = process.env.SIGNALGATE_TOTP_SECRET?.trim() || "";
 if (TOTP_SECRET && TOTP_SECRET.length < 16) {
-  console.error("[FATAL] EDGEPROXY_TOTP_SECRET must be a base32 secret of at least 16 chars.");
+  console.error("[FATAL] SIGNALGATE_TOTP_SECRET must be a base32 secret of at least 16 chars.");
   process.exit(1);
 }
 const GATEWAY_INTERNAL_URL = (process.env.GATEWAY_INTERNAL_URL?.trim() || "http://127.0.0.1:8081").replace(/\/+$/, "");
 const GATEWAY_PUBLIC_URL = (process.env.GATEWAY_PUBLIC_URL?.trim() || "http://127.0.0.1:80").replace(/\/+$/, "");
-const GATEWAY_INTERNAL_SECRET = process.env.EDGEPROXY_INTERNAL_SECRET?.trim() || "";
-const EXTRA_ALLOWED_ORIGINS = (process.env.EDGEPROXY_ALLOWED_ORIGINS || "")
+const GATEWAY_INTERNAL_SECRET = process.env.SIGNALGATE_INTERNAL_SECRET?.trim() || "";
+const EXTRA_ALLOWED_ORIGINS = (process.env.SIGNALGATE_ALLOWED_ORIGINS || "")
   .split(",")
   .map((origin) => origin.trim())
   .filter(Boolean);
@@ -85,7 +85,7 @@ if (!isLoopbackHost(HOST) && !AUTH_ENABLED) {
   // forbidden. Fail closed instead of exposing the control plane.
   console.error(
     "[FATAL] HOST is not loopback but no API credentials are configured. " +
-      "Set EDGEPROXY_API_KEYS (or EDGEPROXY_API_KEY) or bind HOST=127.0.0.1.",
+      "Set SIGNALGATE_API_KEYS (or SIGNALGATE_API_KEY) or bind HOST=127.0.0.1.",
   );
   process.exit(1);
 }
@@ -95,7 +95,7 @@ if (
   (LEGACY_API_KEY.length < MIN_API_KEY_LENGTH || !/^[A-Za-z0-9._~-]+$/.test(LEGACY_API_KEY))
 ) {
   console.error(
-    `[FATAL] EDGEPROXY_API_KEY must be at least ${MIN_API_KEY_LENGTH} chars and URL-safe ` +
+    `[FATAL] SIGNALGATE_API_KEY must be at least ${MIN_API_KEY_LENGTH} chars and URL-safe ` +
       "(A-Z, a-z, 0-9, '.', '_', '~', '-').",
   );
   process.exit(1);
@@ -113,7 +113,7 @@ function findApiUser(presented: string): ApiUser | null {
 
 function isTotpValid(req: http.IncomingMessage): boolean {
   if (!TOTP_SECRET) return true;
-  const raw = req.headers["x-omegaproxy-totp"] ?? req.headers["x-edgeproxy-totp"];
+  const raw = req.headers["x-signalgate-totp"] ?? req.headers["x-signalgate-totp"];
   const code = Array.isArray(raw) ? raw[0] : raw;
   return verifyTotp(TOTP_SECRET, code);
 }
@@ -274,8 +274,8 @@ const server = http.createServer(app);
 const wss = new WebSocketServer({
   noServer: true,
   handleProtocols(protocols) {
-    // The browser sends ["edgeproxy", <api-key>]; only the public name is echoed.
-    return protocols.has("edgeproxy") ? "edgeproxy" : false;
+    // The browser sends ["signalgate", <api-key>]; only the public name is echoed.
+    return protocols.has("signalgate") ? "signalgate" : false;
   },
 });
 
@@ -439,7 +439,7 @@ app.use((req, res, next) => {
     res.setHeader("Access-Control-Allow-Methods", "GET, POST, PATCH, DELETE, OPTIONS");
     res.setHeader(
       "Access-Control-Allow-Headers",
-      "Authorization, Content-Type, X-OmegaProxy-CSRF, X-EdgeProxy-CSRF, X-OmegaProxy-TOTP, X-EdgeProxy-TOTP",
+      "Authorization, Content-Type, X-SignalGate-CSRF, X-SignalGate-CSRF, X-SignalGate-TOTP, X-SignalGate-TOTP",
     );
     res.setHeader("Access-Control-Max-Age", "600");
   }
@@ -459,9 +459,9 @@ app.get("/api/health", (_req, res) => {
 /**
  * Admin API gate.
  *
- * - With EDGEPROXY_API_KEY set: a Bearer token is mandatory.
+ * - With SIGNALGATE_API_KEY set: a Bearer token is mandatory.
  * - Without a key: the API is reachable only from loopback and mutations must
- *   carry the custom `X-EdgeProxy-CSRF: 1` header (blocks drive-by browser CSRF).
+ *   carry the custom `X-SignalGate-CSRF: 1` header (blocks drive-by browser CSRF).
  */
 // ==========================================
 // Per-IP rate limiting + auth failure lockout (deny by default)
@@ -552,7 +552,7 @@ app.use("/api", (req, res, next) => {
     return res.status(403).json({ error: "Control plane is loopback-only" });
   }
 
-  const csrfHeader = req.headers["x-omegaproxy-csrf"] ?? req.headers["x-edgeproxy-csrf"];
+  const csrfHeader = req.headers["x-signalgate-csrf"] ?? req.headers["x-signalgate-csrf"];
   if (!["GET", "HEAD", "OPTIONS"].includes(req.method) && csrfHeader !== "1") {
     return res.status(403).json({ error: "Missing CSRF header" });
   }
@@ -581,7 +581,7 @@ async function gatewayFetch(pathname: string, init: RequestInit = {}, timeoutMs 
     throw new Error("Gateway internal IPC is not configured");
   }
   const headers = new Headers(init.headers);
-  headers.set("X-OmegaProxy-Internal", GATEWAY_INTERNAL_SECRET);
+  headers.set("X-SignalGate-Internal", GATEWAY_INTERNAL_SECRET);
   if (init.body && !headers.has("Content-Type")) {
     headers.set("Content-Type", "application/json");
   }
@@ -597,7 +597,7 @@ app.get("/api/status", (req, res) => {
   res.json({
     gateway: {
       status: "operational",
-      version: "OmegaProxy v1.0.0",
+      version: "SignalGate v1.0.0",
       auth: { enabled: AUTH_ENABLED, totp: Boolean(TOTP_SECRET), users: API_USERS.length },
       node: os.hostname(),
       ip: HOST,
@@ -670,7 +670,7 @@ async function loadTunnelsFromDb() {
       totalRequests: t.total_requests || 0,
       bytesTransferred: t.bytes_transferred || 0,
       avgLatency: t.avg_latency || 0,
-      publicUrl: `https://${subdomain}.edgeproxy.mesh`,
+      publicUrl: `https://${subdomain}.signalgate.mesh`,
       createdAt: t.created_at || new Date().toISOString(),
     });
   });
@@ -775,7 +775,7 @@ app.post("/api/tunnels", async (req, res) => {
     totalRequests: 0,
     bytesTransferred: 0,
     avgLatency: 0,
-    publicUrl: `https://${cleanSub}.edgeproxy.mesh`,
+    publicUrl: `https://${cleanSub}.signalgate.mesh`,
     createdAt: new Date().toISOString(),
   };
 
@@ -877,11 +877,11 @@ app.patch("/api/tunnels/:id/toggle", async (req, res) => {
 // Real local TCP port discovery
 app.get("/api/discover", async (req, res) => {
   const checkList = [
-    { port: 3000, name: "EdgeProxy Web & API Server", type: "Full-Stack Server" },
+    { port: 3000, name: "SignalGate Web & API Server", type: "Full-Stack Server" },
     { port: 5173, name: "Vite Dev Server", type: "Frontend Dev" },
     { port: 8080, name: "Local Web Service", type: "HTTP Service" },
     { port: 8000, name: "FastAPI / Python Service", type: "Backend API" },
-    { port: 4242, name: "Edge Gateway Control Plane", type: "TCP Gateway" },
+    { port: 4242, name: "SignalGate Gateway Control Plane", type: "TCP Gateway" },
     { port: 5432, name: "PostgreSQL Database", type: "Database" },
   ];
 
@@ -1007,7 +1007,7 @@ app.post("/api/certs", async (req, res) => {
       id: `cert-${Date.now()}`,
       domain: cleanDomain,
       wildcard: Boolean(wildcard),
-      issuer: "EdgeProxy Self-Signed CA (not publicly trusted)",
+      issuer: "SignalGate Self-Signed CA (not publicly trusted)",
       status: "valid",
       validFrom: now.toISOString().split("T")[0],
       validTo: validTo.toISOString().split("T")[0],
@@ -1194,7 +1194,7 @@ app.post("/api/traffic/simulate", async (req, res) => {
       path: reqPath,
       method: normalizedMethod,
       headers: {
-        Host: `${targetTunnel.subdomain}.edgeproxy.mesh`,
+        Host: `${targetTunnel.subdomain}.signalgate.mesh`,
         "X-Forwarded-For": clientIp,
       },
       timeout: 2500,
@@ -1325,8 +1325,8 @@ app.post("/api/ai/diagnose", async (req, res) => {
   if (!ai) {
     return res.json({
       success: true,
-      modelUsed: "EdgeProxy Heuristic Rule Engine (Smart Fallback)",
-      analysis: `### 🛡️ EdgeProxy Real System Diagnostic
+      modelUsed: "SignalGate Heuristic Rule Engine (Smart Fallback)",
+      analysis: `### 🛡️ SignalGate Real System Diagnostic
 - **Ingress Status**: Gateway active. Token Bucket capacity at ${Math.floor(currentTokens)}/${tokenCapacity} tokens.
 - **Active Tunnels**: ${tunnels.filter((t) => t.status === "online").length} online of ${tunnels.length} configured.
 - **Traffic Load**: Real-time RPS is ${telemetry.rps}. Memory RSS is ${telemetry.ramUsage} MB.
@@ -1336,7 +1336,7 @@ app.post("/api/ai/diagnose", async (req, res) => {
   }
 
   try {
-    const prompt = `You are the principal site reliability engineer for EdgeProxy.
+    const prompt = `You are the principal site reliability engineer for SignalGate.
 Analyze the following real-time runtime state:
 Active Tunnels: ${JSON.stringify(tunnels.map((t) => ({ sub: t.subdomain, port: t.localPort, reqs: t.totalRequests, lat: t.avgLatency })))}
 Telemetry: ${JSON.stringify(telemetry)}
@@ -1366,8 +1366,8 @@ Provide a concise technical diagnostic:
   } catch (error: any) {
     res.json({
       success: true,
-      modelUsed: "EdgeProxy Heuristic Rule Engine (Smart Fallback)",
-      analysis: `### 🛡️ EdgeProxy Real System Diagnostic
+      modelUsed: "SignalGate Heuristic Rule Engine (Smart Fallback)",
+      analysis: `### 🛡️ SignalGate Real System Diagnostic
 - **Ingress Status**: Operational. Token Bucket capacity at ${Math.floor(currentTokens)}/${tokenCapacity} tokens.
 - **Active Tunnels**: ${tunnels.filter((t) => t.status === "online").length} online of ${tunnels.length} configured.
 - **Real Traffic Load**: Current RPS is ${telemetry.rps}. Memory footprint is ${telemetry.ramUsage} MB.
@@ -1413,7 +1413,7 @@ async function start() {
   }
 
   server.listen(PORT, HOST, () => {
-    console.log(`[OmegaProxy Server] Listening on http://${HOST}:${PORT} (control plane)`);
+    console.log(`[SignalGate Server] Listening on http://${HOST}:${PORT} (control plane)`);
     if (!AUTH_ENABLED) {
       console.log("[Auth] No API keys set: loopback-only mode with CSRF header required.");
     } else {
@@ -1422,7 +1422,7 @@ async function start() {
       );
     }
     if (!GATEWAY_INTERNAL_SECRET) {
-      console.log("[Gateway] EDGEPROXY_INTERNAL_SECRET not set: tunnel/cert IPC sync disabled.");
+      console.log("[Gateway] SIGNALGATE_INTERNAL_SECRET not set: tunnel/cert IPC sync disabled.");
     }
   });
 }

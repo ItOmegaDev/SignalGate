@@ -33,8 +33,8 @@ export const ClientAgentSetup: React.FC<ClientAgentSetupProps> = ({ language }) 
       title: 'Встановлення CLI Агента та Розгортання Edge Node',
       subtitle: 'Готові до виконання команди, конфігураційні файли та Docker Compose для вашого VPS і локальної машини',
       tabCli: 'CLI Команди (Локально)',
-      tabYaml: "Конфіг omegaproxy.yaml",
-      tabDocker: 'Docker Compose (Edge Gateway)',
+      tabYaml: "Конфіг signalgate.yaml",
+      tabDocker: 'Docker Compose (SignalGate Gateway)',
       tabSystemd: 'Linux Systemd Daemon',
       quickInstall: 'Швидке встановлення CLI агента (Linux / macOS / Windows):',
       builderTitle: 'Інтерактивний Генератор Команд:',
@@ -52,7 +52,7 @@ export const ClientAgentSetup: React.FC<ClientAgentSetupProps> = ({ language }) 
       title: 'Client Agent Setup & Edge Node Deployment',
       subtitle: 'Ready-to-run commands, configuration manifests, and Docker Compose for VPS Gateway and local dev machine',
       tabCli: 'CLI Commands (Local)',
-      tabYaml: "Config omegaproxy.yaml",
+      tabYaml: "Config signalgate.yaml",
       tabDocker: 'Docker Compose (VPS Gateway)',
       tabSystemd: 'Linux Systemd Daemon',
       quickInstall: 'Quick Install CLI Agent (Linux / macOS / Windows):',
@@ -75,13 +75,13 @@ export const ClientAgentSetup: React.FC<ClientAgentSetupProps> = ({ language }) 
     setTimeout(() => setCopiedKey(null), 2000);
   };
 
-  const cliCommand = `omegaproxy tunnel ${cliPort} --subdomain ${cliSubdomain} --protocol ${cliProtocol} --edge-server edge.omegaproxy.mesh:443`;
+  const cliCommand = `signalgate tunnel ${cliPort} --subdomain ${cliSubdomain} --protocol ${cliProtocol} --edge-server edge.signalgate.mesh:443`;
 
-  const yamlConfig = `# omegaproxy.yaml - Client Agent Configuration
+  const yamlConfig = `# signalgate.yaml - Client Agent Configuration
 version: "2.4"
 
-edge_gateway:
-  host: "edge.omegaproxy.mesh"
+signalgate_gateway:
+  host: "edge.signalgate.mesh"
   port: 443
   tls: true
   protocol: "${cliProtocol}"
@@ -120,29 +120,29 @@ telemetry:
   log_level: "info"
 `;
 
-  const dockerCompose = `# docker-compose.yml - VPS / Cloud Edge Gateway Deployment
+  const dockerCompose = `# docker-compose.yml - VPS / Cloud SignalGate Gateway Deployment
 # Run on any $4/mo Linux VPS (Hetzner, DigitalOcean, OVH)
 version: '3.8'
 
 services:
-  omegaproxy-gateway:
-    image: ghcr.io/omegaproxy/gateway:latest
-    container_name: omegaproxy_edge_node
+  signalgate-gateway:
+    image: ghcr.io/signalgate/gateway:latest
+    container_name: signalgate_edge_node
     restart: unless-stopped
     ports:
       - "80:80"       # HTTP-01 ACME Challenge
       - "443:443/tcp" # HTTPS TLS Termination & HTTP/2
       - "443:443/udp" # HTTP/3 QUIC Ingress
     environment:
-      - EDGE_DOMAIN=omegaproxy.mesh
-      - ACME_EMAIL=admin@omegaproxy.mesh
+      - EDGE_DOMAIN=signalgate.mesh
+      - ACME_EMAIL=admin@signalgate.mesh
       - REDIS_URL=redis://redis:6379
       - TOKEN_BUCKET_CAPACITY=100
       - TOKEN_BUCKET_REFILL_RATE=35
       - ENABLE_L7_FLOOD_SHIELD=true
     volumes:
-      - ./certs:/etc/omegaproxy/certs
-      - ./config:/etc/omegaproxy/config
+      - ./certs:/etc/signalgate/certs
+      - ./config:/etc/signalgate/config
     depends_on:
       - redis
     ulimits:
@@ -152,7 +152,7 @@ services:
 
   redis:
     image: redis:7-alpine
-    container_name: omegaproxy_redis
+    container_name: signalgate_redis
     restart: unless-stopped
     command: redis-server --appendonly yes --maxmemory 128mb --maxmemory-policy allkeys-lru
     volumes:
@@ -162,16 +162,16 @@ volumes:
   redis-data:
 `;
 
-  const systemdService = `# /etc/systemd/system/omegaproxy.service
+  const systemdService = `# /etc/systemd/system/signalgate.service
 [Unit]
-Description=OmegaProxy Client Agent Tunnel Daemon
+Description=SignalGate Client Agent Tunnel Daemon
 After=network.target network-online.target
 Wants=network-online.target
 
 [Service]
 Type=simple
 User=root
-ExecStart=/usr/local/bin/omegaproxy daemon --config /etc/omegaproxy/omegaproxy.yaml
+ExecStart=/usr/local/bin/signalgate daemon --config /etc/signalgate/signalgate.yaml
 Restart=always
 RestartSec=5s
 LimitNOFILE=65536
@@ -204,10 +204,10 @@ WantedBy=multi-user.target
 
  <div className="flex items-center justify-between bg-[var(--paper-2)] border border-[var(--line)] p-3">
           <code className="text-[var(--accent)] select-all">
-            curl -sSL https://get.omegaproxy.mesh | bash
+            curl -sSL https://get.signalgate.mesh | bash
           </code>
           <button
-            onClick={() => handleCopy('install', 'curl -sSL https://get.omegaproxy.mesh | bash')}
+            onClick={() => handleCopy('install', 'curl -sSL https://get.signalgate.mesh | bash')}
  className="flex items-center gap-1 px-3 py-1 bg-[var(--paper-2)] hover:bg-[var(--line)] text-[var(--ink)] transition-colors"
           >
             {copiedKey === 'install' ? <Check className="w-3.5 h-3.5 text-[var(--accent)]" /> : <Copy className="w-3.5 h-3.5" />}
@@ -216,8 +216,8 @@ WantedBy=multi-user.target
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 text-[11px] text-[var(--muted)]">
-          <div>• macOS: <code className="text-[var(--ink-2)]">brew install omegaproxy/tap/mesh</code></div>
-          <div>• Windows: <code className="text-[var(--ink-2)]">winget install OmegaProxy.MeshAgent</code></div>
+          <div>• macOS: <code className="text-[var(--ink-2)]">brew install signalgate/tap/mesh</code></div>
+          <div>• Windows: <code className="text-[var(--ink-2)]">winget install SignalGate.MeshAgent</code></div>
         </div>
       </div>
 
@@ -342,7 +342,7 @@ WantedBy=multi-user.target
       {selectedTab === 'yaml' && (
  <div className="bg-[var(--paper-2)]/90 border border-[var(--line)] p-5 space-y-3 font-mono text-xs">
           <div className="flex items-center justify-between">
-            <span className="font-bold text-[var(--text)]">/etc/omegaproxy/omegaproxy.yaml</span>
+            <span className="font-bold text-[var(--text)]">/etc/signalgate/signalgate.yaml</span>
             <button
               onClick={() => handleCopy('yaml', yamlConfig)}
  className="flex items-center gap-1 px-3 py-1 bg-[var(--paper-2)] hover:bg-[var(--line)] text-[var(--ink)] transition-colors"
@@ -379,7 +379,7 @@ WantedBy=multi-user.target
       {selectedTab === 'systemd' && (
  <div className="bg-[var(--paper-2)]/90 border border-[var(--line)] p-5 space-y-3 font-mono text-xs">
           <div className="flex items-center justify-between">
-            <span className="font-bold text-[var(--text)]">/etc/systemd/system/omegaproxy.service</span>
+            <span className="font-bold text-[var(--text)]">/etc/systemd/system/signalgate.service</span>
             <button
               onClick={() => handleCopy('systemd', systemdService)}
  className="flex items-center gap-1 px-3 py-1 bg-[var(--paper-2)] hover:bg-[var(--line)] text-[var(--ink)] transition-colors"

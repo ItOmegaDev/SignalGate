@@ -60,7 +60,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   const t = {
     ua: {
-      appName: 'OmegaProxy',
+      appName: 'SignalGate',
       badge: 'vpn.how',
       readingRps: 'RPS',
       readingP95: 'P95',
@@ -91,7 +91,7 @@ export const Navbar: React.FC<NavbarProps> = ({
       console: 'CONSOLE',
     },
     en: {
-      appName: 'OmegaProxy',
+      appName: 'SignalGate',
       badge: 'vpn.how',
       readingRps: 'RPS',
       readingP95: 'P95',
@@ -247,7 +247,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             value={apiKey}
             onChange={(e) => setApiKeyState(e.target.value)}
             className="w-full bg-[var(--bg)] border border-[var(--line)] px-2.5 py-1.5 text-xs font-[var(--mono)] text-[var(--text)] focus:border-[var(--signal)] outline-none"
-            placeholder="edg_..."
+            placeholder="sg_..."
           />
         </div>
         <div className="w-full sm:w-44">
@@ -375,7 +375,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               </div>
               <span className="lg:hidden text-sm font-semibold tracking-tight truncate">{activeLabel}</span>
               <div className="hidden lg:flex items-center gap-2 min-w-0">
-                <span className="micro">OMEGAPROXY</span>
+                <span className="micro">SIGNALGATE</span>
                 <span className="text-[var(--faint)] font-mono text-[11px]">/</span>
                 <span className="text-xs font-mono text-[var(--text)] truncate">{activeLabel}</span>
               </div>

@@ -22,7 +22,7 @@ func BenchmarkValidSubdomain(b *testing.B) {
 }
 
 func BenchmarkVerifyAuthorization(b *testing.B) {
-	r := NewRouter("edgeproxy.mesh", 100, 150)
+	r := NewRouter("signalgate.mesh", 100, 150)
 	r.SyncAllowedTunnels([]AllowedTunnelConfig{
 		{Subdomain: "demo", AuthTokenHash: "0000000000000000000000000000000000000000000000000000000000000000", IsActive: true},
 	})

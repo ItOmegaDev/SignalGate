@@ -13,8 +13,8 @@ import (
 	"sync"
 	"time"
 
-	"edgeproxy/agent/demux"
-	"edgeproxy/agent/metrics"
+	"signalgate/agent/demux"
+	"signalgate/agent/metrics"
 )
 
 // Header size: 9 bytes
@@ -119,7 +119,7 @@ func (c *TunnelClient) Start() error {
 	c.running = true
 	c.mu.Unlock()
 
-	log.Printf("[AGENT] Connecting to Edge Gateway at %s (tls=%t)...", c.gatewayAddr, c.useTLS)
+	log.Printf("[AGENT] Connecting to SignalGate Gateway at %s (tls=%t)...", c.gatewayAddr, c.useTLS)
 
 	var conn net.Conn
 	var err error

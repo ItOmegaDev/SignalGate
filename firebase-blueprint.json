@@ -23,7 +23,7 @@
     },
     "TrafficLog": {
       "title": "TrafficLog",
-      "description": "Telemetry request log record captured by EdgeProxy gateway",
+      "description": "Telemetry request log record captured by SignalGate gateway",
       "type": "object",
       "properties": {
         "id": { "type": "string", "description": "Log record ID" },
@@ -95,7 +95,7 @@
   "firestore": {
     "/tunnels/{tunnelId}": {
       "schema": "Tunnel",
-      "description": "Active and configured EdgeProxy network tunnels"
+      "description": "Active and configured SignalGate network tunnels"
     },
     "/traffic_logs/{logId}": {
       "schema": "TrafficLog",

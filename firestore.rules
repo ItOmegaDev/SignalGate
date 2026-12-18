@@ -1,6 +1,6 @@
 rules_version = '2';
 
-// EdgeProxy stores its data through the Firebase Admin SDK (server-side), which
+// SignalGate stores its data through the Firebase Admin SDK (server-side), which
 // bypasses these rules. Browser and mobile clients must never talk to Firestore
 // directly, so the default is a hard deny for every collection.
 //

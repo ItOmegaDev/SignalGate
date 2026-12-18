@@ -4,7 +4,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.gateway
-    container_name: edgeproxy-gateway
+    container_name: signalgate-gateway
     restart: unless-stopped
     init: true
     command:
@@ -21,13 +21,13 @@ services:
       - -tunnel-tls=true
       # For public ACME certs add: -acme -acme-domains=example.com -acme-email=ops@example.com
       - -domain
-      - ${BASE_DOMAIN:-edgeproxy.mesh}
+      - ${BASE_DOMAIN:-signalgate.mesh}
       - -rps
       - ${RATE_LIMIT_RPS:-100}
       - -burst
       - ${BURST_CAPACITY:-150}
     environment:
-      - EDGEPROXY_INTERNAL_SECRET=${EDGEPROXY_INTERNAL_SECRET:?set EDGEPROXY_INTERNAL_SECRET in .env}
+      - SIGNALGATE_INTERNAL_SECRET=${SIGNALGATE_INTERNAL_SECRET:?set SIGNALGATE_INTERNAL_SECRET in .env}
     ports:
       - "80:8080"
       - "443:8443"
@@ -36,7 +36,7 @@ services:
       # Private IPC for the dashboard container; never published to the host.
       - "8081"
     volumes:
-      - edge-certs:/app/certs
+      - signalgate-certs:/app/certs
     security_opt:
       - no-new-privileges:true
     healthcheck:
@@ -46,7 +46,7 @@ services:
       retries: 3
       start_period: 10s
     networks:
-      - edgeproxy-net
+      - signalgate-net
 
   # Control plane and dashboard. Published on loopback only; use an SSH tunnel
   # or a properly authenticated reverse proxy for remote access.
@@ -54,19 +54,19 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.dashboard
-    container_name: edgeproxy-dashboard
+    container_name: signalgate-dashboard
     restart: unless-stopped
     init: true
     environment:
       - PORT=3000
       - HOST=0.0.0.0
       # Multi-user credentials: name:key[:admin|viewer], comma-separated.
-      - EDGEPROXY_API_KEYS=${EDGEPROXY_API_KEYS:-}
-      - EDGEPROXY_API_KEY=${EDGEPROXY_API_KEY:-}
+      - SIGNALGATE_API_KEYS=${SIGNALGATE_API_KEYS:-}
+      - SIGNALGATE_API_KEY=${SIGNALGATE_API_KEY:-}
       # Optional TOTP MFA (base32 secret). When set, every request needs a code.
-      - EDGEPROXY_TOTP_SECRET=${EDGEPROXY_TOTP_SECRET:-}
-      - EDGEPROXY_ALLOWED_ORIGINS=${EDGEPROXY_ALLOWED_ORIGINS:-}
-      - EDGEPROXY_INTERNAL_SECRET=${EDGEPROXY_INTERNAL_SECRET:?set EDGEPROXY_INTERNAL_SECRET in .env}
+      - SIGNALGATE_TOTP_SECRET=${SIGNALGATE_TOTP_SECRET:-}
+      - SIGNALGATE_ALLOWED_ORIGINS=${SIGNALGATE_ALLOWED_ORIGINS:-}
+      - SIGNALGATE_INTERNAL_SECRET=${SIGNALGATE_INTERNAL_SECRET:?set SIGNALGATE_INTERNAL_SECRET in .env}
       - GATEWAY_INTERNAL_URL=http://edge-gateway:8081
       - GATEWAY_PUBLIC_URL=http://edge-gateway:8080
       - FIREBASE_PROJECT_ID=${FIREBASE_PROJECT_ID:-}
@@ -86,11 +86,11 @@ services:
       retries: 3
       start_period: 15s
     networks:
-      - edgeproxy-net
+      - signalgate-net
 
 networks:
-  edgeproxy-net:
+  signalgate-net:
     driver: bridge
 
 volumes:
-  edge-certs:
+  signalgate-certs:

@@ -15,7 +15,7 @@ func tokenHash(token string) string {
 }
 
 func TestVerifyAuthorizationDenyByDefault(t *testing.T) {
-	router := NewRouter("edgeproxy.mesh", 100, 150)
+	router := NewRouter("signalgate.mesh", 100, 150)
 
 	if router.VerifyAuthorization("app", "any-token") {
 		t.Fatal("expected deny when no tunnels are configured")
@@ -29,7 +29,7 @@ func TestVerifyAuthorizationDenyByDefault(t *testing.T) {
 }
 
 func TestVerifyAuthorizationMatchesHash(t *testing.T) {
-	router := NewRouter("edgeproxy.mesh", 100, 150)
+	router := NewRouter("signalgate.mesh", 100, 150)
 	router.SyncAllowedTunnels([]AllowedTunnelConfig{
 		{Subdomain: "app", AuthTokenHash: tokenHash("correct-token"), IsActive: true},
 	})
@@ -46,7 +46,7 @@ func TestVerifyAuthorizationMatchesHash(t *testing.T) {
 }
 
 func TestVerifyAuthorizationRejectsInactiveAndIncompleteConfig(t *testing.T) {
-	router := NewRouter("edgeproxy.mesh", 100, 150)
+	router := NewRouter("signalgate.mesh", 100, 150)
 	router.SyncAllowedTunnels([]AllowedTunnelConfig{
 		{Subdomain: "inactive", AuthTokenHash: tokenHash("token"), IsActive: false},
 		{Subdomain: "nohash", AuthTokenHash: "", IsActive: true},
@@ -62,7 +62,7 @@ func TestVerifyAuthorizationRejectsInactiveAndIncompleteConfig(t *testing.T) {
 }
 
 func TestSyncAllowedTunnelsSkipsInvalidEntries(t *testing.T) {
-	router := NewRouter("edgeproxy.mesh", 100, 150)
+	router := NewRouter("signalgate.mesh", 100, 150)
 	router.SyncAllowedTunnels([]AllowedTunnelConfig{
 		{Subdomain: "ok", AuthTokenHash: tokenHash("token"), IsActive: true},
 		{Subdomain: "UPPER", AuthTokenHash: tokenHash("token"), IsActive: true},
@@ -97,7 +97,7 @@ func TestValidSubdomain(t *testing.T) {
 }
 
 func TestServeHTTPHealthz(t *testing.T) {
-	router := NewRouter("edgeproxy.mesh", 100, 150)
+	router := NewRouter("signalgate.mesh", 100, 150)
 
 	req := httptest.NewRequest(http.MethodGet, "http://127.0.0.1:8080/healthz", nil)
 	rec := httptest.NewRecorder()
@@ -112,15 +112,15 @@ func TestServeHTTPHealthz(t *testing.T) {
 }
 
 func TestServeHTTPRootAndUnknownHost(t *testing.T) {
-	router := NewRouter("edgeproxy.mesh", 100, 150)
+	router := NewRouter("signalgate.mesh", 100, 150)
 
-	root := httptest.NewRequest(http.MethodGet, "http://edgeproxy.mesh/", nil)
+	root := httptest.NewRequest(http.MethodGet, "http://signalgate.mesh/", nil)
 	rootRec := httptest.NewRecorder()
 	router.ServeHTTP(rootRec, root)
 	if rootRec.Code != http.StatusOK {
 		t.Fatalf("expected root 200, got %d", rootRec.Code)
 	}
-	if !strings.Contains(rootRec.Body.String(), `"service":"OmegaProxy Gateway"`) {
+	if !strings.Contains(rootRec.Body.String(), `"service":"SignalGate Gateway"`) {
 		t.Fatalf("unexpected root body: %s", rootRec.Body.String())
 	}
 
@@ -133,9 +133,9 @@ func TestServeHTTPRootAndUnknownHost(t *testing.T) {
 }
 
 func TestServeHTTPRejectsMultiLabelSubdomain(t *testing.T) {
-	router := NewRouter("edgeproxy.mesh", 100, 150)
+	router := NewRouter("signalgate.mesh", 100, 150)
 
-	req := httptest.NewRequest(http.MethodGet, "http://a.b.edgeproxy.mesh/", nil)
+	req := httptest.NewRequest(http.MethodGet, "http://a.b.signalgate.mesh/", nil)
 	rec := httptest.NewRecorder()
 	router.ServeHTTP(rec, req)
 
@@ -145,9 +145,9 @@ func TestServeHTTPRejectsMultiLabelSubdomain(t *testing.T) {
 }
 
 func TestServeHTTPOfflineTunnelReturns502(t *testing.T) {
-	router := NewRouter("edgeproxy.mesh", 100, 150)
+	router := NewRouter("signalgate.mesh", 100, 150)
 
-	req := httptest.NewRequest(http.MethodGet, "http://offline.edgeproxy.mesh/", nil)
+	req := httptest.NewRequest(http.MethodGet, "http://offline.signalgate.mesh/", nil)
 	rec := httptest.NewRecorder()
 	router.ServeHTTP(rec, req)
 

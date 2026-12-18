@@ -8,16 +8,16 @@ all: build
 build: build-gateway build-agent build-dashboard
 
 build-gateway:
-	@echo "==> Compiling EdgeProxy Gateway (Go)..."
+	@echo "==> Compiling SignalGate Gateway (Go)..."
 	@mkdir -p $(BIN_DIR)
-	cd gateway && CGO_ENABLED=0 go build -tags acme -trimpath -ldflags="-s -w" -o ../$(BIN_DIR)/edgeproxy-gateway .
-	@echo "    Compiled: $(BIN_DIR)/edgeproxy-gateway"
+	cd gateway && CGO_ENABLED=0 go build -tags acme -trimpath -ldflags="-s -w" -o ../$(BIN_DIR)/signalgate-gateway .
+	@echo "    Compiled: $(BIN_DIR)/signalgate-gateway"
 
 build-agent:
-	@echo "==> Compiling EdgeProxy Local Agent (Go)..."
+	@echo "==> Compiling SignalGate Local Agent (Go)..."
 	@mkdir -p $(BIN_DIR)
-	cd agent && CGO_ENABLED=0 go build -tags acme -trimpath -ldflags="-s -w" -o ../$(BIN_DIR)/edgeproxy-agent .
-	@echo "    Compiled: $(BIN_DIR)/edgeproxy-agent"
+	cd agent && CGO_ENABLED=0 go build -tags acme -trimpath -ldflags="-s -w" -o ../$(BIN_DIR)/signalgate-agent .
+	@echo "    Compiled: $(BIN_DIR)/signalgate-agent"
 
 build-dashboard:
 	@echo "==> Building control plane and dashboard..."
@@ -52,11 +52,11 @@ security:
 	gitleaks dir . --redact --no-banner
 
 run-gateway:
-	./$(BIN_DIR)/edgeproxy-gateway -http-port 8080 -tls-port 8443 -tunnel-port 4242 -domain $${BASE_DOMAIN:-edgeproxy.mesh}
+	./$(BIN_DIR)/signalgate-gateway -http-port 8080 -tls-port 8443 -tunnel-port 4242 -domain $${BASE_DOMAIN:-signalgate.mesh}
 
 run-agent:
 	@test -n "$(TOKEN)" || (echo "Usage: make run-agent TOKEN=<agent-token> [SUBDOMAIN=demo] [PORT=3000]" && exit 1)
-	./$(BIN_DIR)/edgeproxy-agent -gateway 127.0.0.1:4242 -port $${PORT:-3000} -subdomain $${SUBDOMAIN:-demo} -token $(TOKEN)
+	./$(BIN_DIR)/signalgate-agent -gateway 127.0.0.1:4242 -port $${PORT:-3000} -subdomain $${SUBDOMAIN:-demo} -token $(TOKEN)
 
 docker-build:
 	docker compose build

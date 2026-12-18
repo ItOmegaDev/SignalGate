@@ -28,26 +28,26 @@ export const CoreCodeExplorer: React.FC<CoreCodeExplorerProps> = ({ language }) 
 
   const t = {
     ua: {
-      title: 'Ядро OmegaProxy: Go Gateway, CLI Agent та База Даних',
+      title: 'Ядро SignalGate: Go Gateway, CLI Agent та База Даних',
       subtitle: 'Повноцінна реалізація високонавантаженого проксі на Go та реляційної схеми PostgreSQL 16',
       copyCode: 'Копіювати код',
       copied: 'Скопійовано!',
       downloadAll: 'Завантажити файли',
       filesTree: 'Файлова система ядра',
       fileDetails: 'Специфікація модуля:',
-      modulesGo: 'Модулі Go (Edge Gateway & Local Agent)',
+      modulesGo: 'Модулі Go (SignalGate Gateway & Local Agent)',
       modulesDb: 'База Даних (PostgreSQL DDL & Міграції)',
       refresh: 'Оновити',
     },
     en: {
-      title: 'OmegaProxy Core Engine: Go Gateway, CLI Agent & Database',
+      title: 'SignalGate Core Engine: Go Gateway, CLI Agent & Database',
       subtitle: 'Production-ready Go High-Load Proxy and PostgreSQL 16 relational data architecture',
       copyCode: 'Copy Source',
       copied: 'Copied!',
       downloadAll: 'Download Archive',
       filesTree: 'Core File System',
       fileDetails: 'Module Specification:',
-      modulesGo: 'Go Modules (Edge Gateway & Local Agent)',
+      modulesGo: 'Go Modules (SignalGate Gateway & Local Agent)',
       modulesDb: 'Database (PostgreSQL DDL & Migrations)',
       refresh: 'Refresh',
     },
@@ -73,8 +73,8 @@ export const CoreCodeExplorer: React.FC<CoreCodeExplorerProps> = ({ language }) 
 
   const fileDescriptions: Record<string, { ua: string; en: string; badge: string }> = {
     'gateway/main.go': {
-      ua: 'Головна точка входу Edge Gateway. Слухає порти 80/443 та TCP 4242 для підключення агентів.',
-      en: 'Primary Edge Gateway entry point. Binds ports 80/443 & TCP 4242 control plane listener.',
+      ua: 'Головна точка входу SignalGate Gateway. Слухає порти 80/443 та TCP 4242 для підключення агентів.',
+      en: 'Primary SignalGate Gateway entry point. Binds ports 80/443 & TCP 4242 control plane listener.',
       badge: 'Go Gateway Ingress',
     },
     'gateway/proxy/router.go': {

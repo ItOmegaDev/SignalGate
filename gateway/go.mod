@@ -1,4 +1,4 @@
-module edgeproxy/gateway
+module signalgate/gateway
 
 go 1.22
 

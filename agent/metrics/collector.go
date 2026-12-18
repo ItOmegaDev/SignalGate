@@ -8,7 +8,7 @@ import (
 	"time"
 )
 
-// TelemetryReport represents the telemetry payload sent from Local Agent to Edge Gateway
+// TelemetryReport represents the telemetry payload sent from Local Agent to SignalGate Gateway
 type TelemetryReport struct {
 	AgentID         string    `json:"agentId"`
 	Subdomain       string    `json:"subdomain"`

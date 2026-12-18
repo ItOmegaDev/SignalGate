@@ -12,13 +12,13 @@ func newTestManager(t *testing.T) *CertManager {
 	return &CertManager{
 		certificates: make(map[string]*tls.Certificate),
 		metadata:     make(map[string]*CertificateMeta),
-		baseDomain:   "edgeproxy.mesh",
+		baseDomain:   "signalgate.mesh",
 		certDir:      t.TempDir(),
 	}
 }
 
 func TestValidDomain(t *testing.T) {
-	valid := []string{"edgeproxy.mesh", "app.example.com", "a-b.example.co"}
+	valid := []string{"signalgate.mesh", "app.example.com", "a-b.example.co"}
 	for _, domain := range valid {
 		if !validDomain(domain) {
 			t.Fatalf("expected %q to be valid", domain)
@@ -40,7 +40,7 @@ func TestIssueOrRenewIsLabelledSelfSigned(t *testing.T) {
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if meta.Issuer != "OmegaProxy Self-Signed CA (not publicly trusted)" {
+	if meta.Issuer != "SignalGate Self-Signed CA (not publicly trusted)" {
 		t.Fatalf("unexpected issuer: %q", meta.Issuer)
 	}
 	if meta.ChallengeType != "SELF-SIGNED" {
@@ -59,15 +59,15 @@ func TestIssueOrRenewWritesKeyWithRestrictedPermissions(t *testing.T) {
 	manager := &CertManager{
 		certificates: make(map[string]*tls.Certificate),
 		metadata:     make(map[string]*CertificateMeta),
-		baseDomain:   "edgeproxy.mesh",
+		baseDomain:   "signalgate.mesh",
 		certDir:      certDir,
 	}
 
-	if _, err := manager.IssueOrRenew("edgeproxy.mesh", true); err != nil {
+	if _, err := manager.IssueOrRenew("signalgate.mesh", true); err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
 
-	keyPath := filepath.Join(certDir, "wildcard.edgeproxy.mesh.key")
+	keyPath := filepath.Join(certDir, "wildcard.signalgate.mesh.key")
 	info, err := os.Stat(keyPath)
 	if err != nil {
 		t.Fatalf("expected key file: %v", err)

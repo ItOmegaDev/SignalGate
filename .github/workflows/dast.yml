@@ -33,8 +33,8 @@ jobs:
       - name: Build gateway and dashboard
         run: |
           mkdir -p bin
-          (cd gateway && GOWORK=off go build -tags acme -trimpath -ldflags="-s -w" -o ../bin/edgeproxy-gateway .)
-          (cd agent && GOWORK=off go build -trimpath -ldflags="-s -w" -o ../bin/edgeproxy-agent .)
+          (cd gateway && GOWORK=off go build -tags acme -trimpath -ldflags="-s -w" -o ../bin/signalgate-gateway .)
+          (cd agent && GOWORK=off go build -trimpath -ldflags="-s -w" -o ../bin/signalgate-agent .)
           npm run build
       - name: Start gateway
         run: |
@@ -42,16 +42,16 @@ jobs:
           export DAST_API_KEY="$(openssl rand -hex 24)"
           echo "DAST_INTERNAL_SECRET=$DAST_INTERNAL_SECRET" >> "$GITHUB_ENV"
           echo "DAST_API_KEY=$DAST_API_KEY" >> "$GITHUB_ENV"
-          ./bin/edgeproxy-gateway \
+          ./bin/signalgate-gateway \
             -http-port 8080 -tls-port 8443 -tunnel-port 4242 \
             -internal-addr 127.0.0.1:8081 -internal-secret "$DAST_INTERNAL_SECRET" \
-            -domain edgeproxy.mesh > /tmp/gateway.log 2>&1 &
+            -domain signalgate.mesh > /tmp/gateway.log 2>&1 &
           sleep 2
       - name: Start control plane
         run: |
           NODE_ENV=production HOST=127.0.0.1 PORT=3000 \
-            EDGEPROXY_API_KEY="$DAST_API_KEY" \
-            EDGEPROXY_INTERNAL_SECRET="$DAST_INTERNAL_SECRET" \
+            SIGNALGATE_API_KEY="$DAST_API_KEY" \
+            SIGNALGATE_INTERNAL_SECRET="$DAST_INTERNAL_SECRET" \
             GATEWAY_INTERNAL_URL=http://127.0.0.1:8081 \
             GATEWAY_PUBLIC_URL=http://127.0.0.1:8080 \
             node dist/server.cjs > /tmp/control-plane.log 2>&1 &

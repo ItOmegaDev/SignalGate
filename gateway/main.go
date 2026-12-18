@@ -22,9 +22,9 @@ import (
 	"syscall"
 	"time"
 
-	"edgeproxy/gateway/acme"
-	"edgeproxy/gateway/protocol"
-	"edgeproxy/gateway/proxy"
+	"signalgate/gateway/acme"
+	"signalgate/gateway/protocol"
+	"signalgate/gateway/proxy"
 )
 
 type AgentHandshakePayload struct {
@@ -37,11 +37,11 @@ func main() {
 	httpPort := flag.Int("http-port", 80, "Public HTTP ingress port")
 	tlsPort := flag.Int("tls-port", 443, "Public HTTPS ingress port with SNI TLS termination")
 	tunnelPort := flag.Int("tunnel-port", 4242, "Tunnel port for local agents")
-	baseDomain := flag.String("domain", "omegaproxy.mesh", "Base wildcard domain for tunnels")
+	baseDomain := flag.String("domain", "signalgate.mesh", "Base wildcard domain for tunnels")
 	rateLimitRps := flag.Float64("rps", 100.0, "Per-IP allowed RPS before rate limiting")
 	burstCapacity := flag.Float64("burst", 150.0, "Maximum burst capacity for token bucket")
-	internalAddr := flag.String("internal-addr", envOrDefault("EDGEPROXY_INTERNAL_ADDR", "127.0.0.1:8081"), "Private control-plane IPC address")
-	internalSecret := flag.String("internal-secret", os.Getenv("EDGEPROXY_INTERNAL_SECRET"), "Shared secret for private control-plane IPC (required to enable it)")
+	internalAddr := flag.String("internal-addr", envOrDefault("SIGNALGATE_INTERNAL_ADDR", "127.0.0.1:8081"), "Private control-plane IPC address")
+	internalSecret := flag.String("internal-secret", os.Getenv("SIGNALGATE_INTERNAL_SECRET"), "Shared secret for private control-plane IPC (required to enable it)")
 	certDir := flag.String("cert-dir", "./certs", "Directory for TLS certificates")
 	tunnelTLS := flag.Bool("tunnel-tls", true, "Enable TLS on the tunnel listener (disable only for local debugging)")
 	tunnelCert := flag.String("tunnel-cert", "", "Path to PEM certificate for the tunnel listener (defaults to generated self-signed)")
@@ -55,14 +55,14 @@ func main() {
 	flag.Parse()
 
 	if *internalSecret != "" && len(*internalSecret) < 24 {
-		log.Fatalf("[FATAL] EDGEPROXY_INTERNAL_SECRET must be at least 24 characters")
+		log.Fatalf("[FATAL] SIGNALGATE_INTERNAL_SECRET must be at least 24 characters")
 	}
 	if _, _, err := net.SplitHostPort(*internalAddr); err != nil {
 		log.Fatalf("[FATAL] Invalid -internal-addr %q: %v", *internalAddr, err)
 	}
 
 	log.Printf("==========================================================")
-	log.Printf("  OmegaProxy Gateway - Go network infrastructure (vpn.how)")
+	log.Printf("  SignalGate Gateway - Go network infrastructure (vpn.how)")
 	log.Printf("  Made by ItOmegaDev")
 	log.Printf("  Base Domain: *.%s", *baseDomain)
 	log.Printf("  Ingress Ports: HTTP :%d | HTTPS :%d | Tunnel :%d (tls=%t)", *httpPort, *tlsPort, *tunnelPort, *tunnelTLS)
@@ -106,7 +106,7 @@ func main() {
 			}
 		}()
 	} else {
-		log.Printf("[INTERNAL] Disabled: EDGEPROXY_INTERNAL_SECRET is not set")
+		log.Printf("[INTERNAL] Disabled: SIGNALGATE_INTERNAL_SECRET is not set")
 	}
 
 	// Tunnel listener. Optional TLS for the multiplexed agent wire.
@@ -224,7 +224,7 @@ func main() {
 	signal.Notify(sigChan, os.Interrupt, syscall.SIGTERM)
 	<-sigChan
 
-	log.Println("[SHUTDOWN] Gracefully shutting down OmegaProxy Gateway...")
+	log.Println("[SHUTDOWN] Gracefully shutting down SignalGate Gateway...")
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 	defer cancel()
 	_ = httpServer.Shutdown(ctx)
@@ -247,7 +247,7 @@ func main() {
 func buildTunnelTLSConfig(certFile, keyFile, caFile string, certMgr *acme.CertManager) (*tls.Config, error) {
 	cfg := &tls.Config{
 		MinVersion: tls.VersionTLS12,
-		NextProtos: []string{"edgeproxy-tunnel/1"},
+		NextProtos: []string{"signalgate-tunnel/1"},
 	}
 	if certFile != "" && keyFile != "" {
 		cert, err := tls.LoadX509KeyPair(certFile, keyFile)
@@ -409,7 +409,7 @@ func envOrDefault(name, fallback string) string {
 func internalAuth(secret string, next http.Handler) http.Handler {
 	expected := sha256.Sum256([]byte(secret))
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		presented := r.Header.Get("X-OmegaProxy-Internal")
+		presented := r.Header.Get("X-SignalGate-Internal")
 		actual := sha256.Sum256([]byte(presented))
 		if presented == "" || subtle.ConstantTimeCompare(expected[:], actual[:]) != 1 {
 			http.Error(w, "unauthorized", http.StatusUnauthorized)
@@ -484,25 +484,25 @@ func setupInternalHandlers(mux *http.ServeMux, router *proxy.Router, certMgr *ac
 
 func writeMetrics(w http.ResponseWriter, router *proxy.Router) {
 	sessions := router.GetActiveSessionsSnapshot()
-	fmt.Fprintf(w, "# HELP edgeproxy_tunnels_active Number of active tunnel sessions\n")
-	fmt.Fprintf(w, "# TYPE edgeproxy_tunnels_active gauge\n")
-	fmt.Fprintf(w, "edgeproxy_tunnels_active %d\n", len(sessions))
-	fmt.Fprintf(w, "# HELP edgeproxy_goroutines Number of goroutines\n")
-	fmt.Fprintf(w, "# TYPE edgeproxy_goroutines gauge\n")
-	fmt.Fprintf(w, "edgeproxy_goroutines %d\n", runtime.NumGoroutine())
+	fmt.Fprintf(w, "# HELP signalgate_tunnels_active Number of active tunnel sessions\n")
+	fmt.Fprintf(w, "# TYPE signalgate_tunnels_active gauge\n")
+	fmt.Fprintf(w, "signalgate_tunnels_active %d\n", len(sessions))
+	fmt.Fprintf(w, "# HELP signalgate_goroutines Number of goroutines\n")
+	fmt.Fprintf(w, "# TYPE signalgate_goroutines gauge\n")
+	fmt.Fprintf(w, "signalgate_goroutines %d\n", runtime.NumGoroutine())
 	var m runtime.MemStats
 	runtime.ReadMemStats(&m)
-	fmt.Fprintf(w, "# HELP edgeproxy_heap_alloc_bytes Heap bytes in use\n")
-	fmt.Fprintf(w, "# TYPE edgeproxy_heap_alloc_bytes gauge\n")
-	fmt.Fprintf(w, "edgeproxy_heap_alloc_bytes %d\n", m.Alloc)
-	fmt.Fprintf(w, "# HELP edgeproxy_heap_sys_bytes Heap bytes obtained from OS\n")
-	fmt.Fprintf(w, "# TYPE edgeproxy_heap_sys_bytes gauge\n")
-	fmt.Fprintf(w, "edgeproxy_heap_sys_bytes %d\n", m.Sys)
+	fmt.Fprintf(w, "# HELP signalgate_heap_alloc_bytes Heap bytes in use\n")
+	fmt.Fprintf(w, "# TYPE signalgate_heap_alloc_bytes gauge\n")
+	fmt.Fprintf(w, "signalgate_heap_alloc_bytes %d\n", m.Alloc)
+	fmt.Fprintf(w, "# HELP signalgate_heap_sys_bytes Heap bytes obtained from OS\n")
+	fmt.Fprintf(w, "# TYPE signalgate_heap_sys_bytes gauge\n")
+	fmt.Fprintf(w, "signalgate_heap_sys_bytes %d\n", m.Sys)
 	for _, s := range sessions {
 		sub, _ := s["subdomain"].(string)
 		bi, _ := s["bytesIn"].(uint64)
 		bo, _ := s["bytesOut"].(uint64)
-		fmt.Fprintf(w, "edgeproxy_tunnel_bytes_in{subdomain=%q} %d\n", sub, bi)
-		fmt.Fprintf(w, "edgeproxy_tunnel_bytes_out{subdomain=%q} %d\n", sub, bo)
+		fmt.Fprintf(w, "signalgate_tunnel_bytes_in{subdomain=%q} %d\n", sub, bi)
+		fmt.Fprintf(w, "signalgate_tunnel_bytes_out{subdomain=%q} %d\n", sub, bo)
 	}
 }

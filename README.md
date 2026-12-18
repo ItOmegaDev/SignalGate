@@ -1,12 +1,14 @@
-![OmegaProxy banner](assets/banner.png)
+![SignalGate banner](assets/banner.png)
 
-# OmegaProxy
+# SignalGate
 
 **Go-based network infrastructure software** · vpn.how
 
 A self-hosted edge reverse proxy with a binary multiplexing tunnel, a Go CLI agent, a Node.js control plane and a React dashboard. Built as a reference implementation for high-throughput ingress, tunnel authorization and live telemetry.
 
-![OmegaProxy screenshot](assets/screenshot.png)
+![SignalGate dashboard](assets/screenshot.png)
+
+<img src="assets/screenshot-mobile.png" alt="SignalGate mobile dashboard" width="320" />
 
 > **Status:** reference / self-hosted implementation. It is not a multi-tenant SaaS and has not been through an external security audit. Read [Limitations](#limitations) before exposing it to the internet.
 
@@ -50,18 +52,18 @@ docker-compose.yml
 ## Quick start (local)
 
 ```bash
-git clone git@github.com:ItOmegaDev/OmegaProxy.git
-cd OmegaProxy
+git clone git@github.com:ItOmegaDev/SignalGate.git
+cd SignalGate
 
 cp .env.example .env
 # Local loopback use: API keys may stay empty.
 # Generate the private gateway IPC secret:
-openssl rand -hex 32   # EDGEPROXY_INTERNAL_SECRET
+openssl rand -hex 32   # SIGNALGATE_INTERNAL_SECRET
 # For remote/Docker access, configure users (or a legacy admin key):
-openssl rand -hex 24   # EDGEPROXY_API_KEYS=alice:<key>:admin,bob:<key>:viewer
-openssl rand -hex 32   # EDGEPROXY_API_KEY (legacy single admin key)
+openssl rand -hex 24   # SIGNALGATE_API_KEYS=alice:<key>:admin,bob:<key>:viewer
+openssl rand -hex 32   # SIGNALGATE_API_KEY (legacy single admin key)
 # Optional TOTP MFA secret (base32, >= 16 chars):
-openssl rand -base64 32 | tr -d '='   # EDGEPROXY_TOTP_SECRET
+openssl rand -base64 32 | tr -d '='   # SIGNALGATE_TOTP_SECRET
 
 npm ci
 make build              # Go gateway + agent + dashboard
@@ -71,10 +73,10 @@ Run the gateway and control plane in separate terminals:
 
 ```bash
 # Terminal 1 - public ingress on 8080/8443, agent tunnel on 4242
-./bin/edgeproxy-gateway \
+./bin/signalgate-gateway \
   -http-port 8080 -tls-port 8443 -tunnel-port 4242 \
   -internal-addr 127.0.0.1:8081 \
-  -domain omegaproxy.mesh
+  -domain signalgate.mesh
 
 # Terminal 2 - control plane + dashboard
 npm run dev
@@ -87,18 +89,18 @@ Open `http://localhost:3000`. The control plane binds `127.0.0.1` by default.
 ```bash
 # The response includes the agent token exactly once.
 curl -X POST http://127.0.0.1:3000/api/tunnels \
-  -H "Authorization: Bearer $EDGEPROXY_API_KEY" \
+  -H "Authorization: Bearer $SIGNALGATE_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{"subdomain":"demo","localPort":3000}'
 ```
 
 ```bash
-./bin/edgeproxy-agent \
+./bin/signalgate-agent \
   -gateway 127.0.0.1:4242 \
   -subdomain demo \
   -port 3000 \
-  -token 'edg_tok_...' \
-  -domain omegaproxy.mesh \
+  -token 'sg_tok_...' \
+  -domain signalgate.mesh \
   -tunnel-tls=true -tunnel-ca ./certs/tunnel-ca.pem
 ```
 
@@ -106,7 +108,7 @@ Only the SHA-256 hash of the agent token is stored in the database and sent to t
 
 ```bash
 curl -X POST http://127.0.0.1:3000/api/tunnels/<id>/rotate-token \
-  -H "Authorization: Bearer $EDGEPROXY_API_KEY"
+  -H "Authorization: Bearer $SIGNALGATE_API_KEY"
 ```
 
 ## Configuration
@@ -116,11 +118,11 @@ All settings are environment variables; see [`.env.example`](.env.example).
 | Variable | Purpose |
 | --- | --- |
 | `HOST`, `PORT` | Control-plane bind address and port. Non-loopback requires an API key. |
-| `EDGEPROXY_API_KEY` | Legacy single admin bearer key (≥ 24 URL-safe chars). Required for remote access if `EDGEPROXY_API_KEYS` is empty. |
-| `EDGEPROXY_API_KEYS` | Multi-user keys: `name:key[:admin\|viewer]`, comma-separated. `viewer` is read-only. A non-empty invalid list aborts startup. |
-| `EDGEPROXY_TOTP_SECRET` | Optional base32 secret (≥ 16 chars) enabling RFC 6238 TOTP MFA. |
-| `EDGEPROXY_ALLOWED_ORIGINS` | Extra allowed browser origins (comma-separated). |
-| `EDGEPROXY_INTERNAL_SECRET` | Shared secret for the gateway's private `/internal/*` IPC. |
+| `SIGNALGATE_API_KEY` | Legacy single admin bearer key (≥ 24 URL-safe chars). Required for remote access if `SIGNALGATE_API_KEYS` is empty. |
+| `SIGNALGATE_API_KEYS` | Multi-user keys: `name:key[:admin\|viewer]`, comma-separated. `viewer` is read-only. A non-empty invalid list aborts startup. |
+| `SIGNALGATE_TOTP_SECRET` | Optional base32 secret (≥ 16 chars) enabling RFC 6238 TOTP MFA. |
+| `SIGNALGATE_ALLOWED_ORIGINS` | Extra allowed browser origins (comma-separated). |
+| `SIGNALGATE_INTERNAL_SECRET` | Shared secret for the gateway's private `/internal/*` IPC. |
 | `GATEWAY_INTERNAL_URL` | Gateway IPC base URL (default `http://127.0.0.1:8081`). |
 | `GATEWAY_PUBLIC_URL` | Gateway public HTTP ingress used by the traffic probe. |
 | `FIREBASE_SERVICE_ACCOUNT_JSON` | Service-account JSON (raw or base64). |
@@ -131,23 +133,23 @@ All settings are environment variables; see [`.env.example`](.env.example).
 
 ### Authentication model
 
-- **With `EDGEPROXY_API_KEYS` / `EDGEPROXY_API_KEY`:** every `/api/*` route except `/api/health` requires `Authorization: Bearer <key>`. WebSocket clients pass the key as the second `Sec-WebSocket-Protocol` value.
-- **Roles:** `admin` keys can read and mutate; `viewer` keys are limited to `GET`/`HEAD`/`OPTIONS`. Legacy `EDGEPROXY_API_KEY` is treated as `admin`.
-- **TOTP MFA:** when `EDGEPROXY_TOTP_SECRET` is set, requests also require `X-OmegaProxy-TOTP: <6-digit code>` (WebSocket: third subprotocol value). `GET /api/auth/status` reports whether auth/TOTP is enabled.
-- **Without any key:** the API is accepted only from loopback; mutations additionally require `X-OmegaProxy-CSRF: 1`. A non-loopback `HOST` without a key aborts startup.
-- Browser origins are checked against the request host (plus `EDGEPROXY_ALLOWED_ORIGINS`).
+- **With `SIGNALGATE_API_KEYS` / `SIGNALGATE_API_KEY`:** every `/api/*` route except `/api/health` requires `Authorization: Bearer <key>`. WebSocket clients pass the key as the second `Sec-WebSocket-Protocol` value.
+- **Roles:** `admin` keys can read and mutate; `viewer` keys are limited to `GET`/`HEAD`/`OPTIONS`. Legacy `SIGNALGATE_API_KEY` is treated as `admin`.
+- **TOTP MFA:** when `SIGNALGATE_TOTP_SECRET` is set, requests also require `X-SignalGate-TOTP: <6-digit code>` (WebSocket: third subprotocol value). `GET /api/auth/status` reports whether auth/TOTP is enabled.
+- **Without any key:** the API is accepted only from loopback; mutations additionally require `X-SignalGate-CSRF: 1`. A non-loopback `HOST` without a key aborts startup.
+- Browser origins are checked against the request host (plus `SIGNALGATE_ALLOWED_ORIGINS`).
 - From the dashboard console, persist a key for the session with:
 
   ```js
-  localStorage.setItem("edgeproxy_api_key", "<key>");
-  localStorage.setItem("edgeproxy_totp", "<6-digit code>");
+  localStorage.setItem("signalgate_api_key", "<key>");
+  localStorage.setItem("signalgate_totp", "<6-digit code>");
   ```
 
 ## Docker
 
 ```bash
 cp .env.example .env
-# set EDGEPROXY_API_KEY and EDGEPROXY_INTERNAL_SECRET
+# set SIGNALGATE_API_KEY and SIGNALGATE_INTERNAL_SECRET
 docker compose up -d --build
 ```
 
@@ -158,7 +160,7 @@ docker compose up -d --build
   ssh -L 3000:127.0.0.1:3000 user@server
   ```
 
-- Certificates persist in the `edge-certs` volume. They are **self-signed** unless the gateway is built/configured with ACME.
+- Certificates persist in the `signalgate-certs` volume. They are **self-signed** unless the gateway is built/configured with ACME.
 - Base images in `Dockerfile.gateway` / `Dockerfile.dashboard` are pinned by digest; the gateway is built with `-tags acme`.
 
 ## Gateway CLI flags
@@ -167,7 +169,7 @@ docker compose up -d --build
 -http-port          Public HTTP ingress port (default 80)
 -tls-port           Public HTTPS ingress port with SNI TLS (default 443)
 -tunnel-port        Agent tunnel port (default 4242)
--domain             Base wildcard domain (default omegaproxy.mesh)
+-domain             Base wildcard domain (default signalgate.mesh)
 -rps / -burst       Per-IP token bucket (default 100 / 150)
 -internal-addr      Private IPC address (default 127.0.0.1:8081)
 -internal-secret    Shared secret for private IPC (required to enable it)
@@ -254,27 +256,27 @@ See [`SECURITY.md`](SECURITY.md) for the threat model and deployment checklist.
 
 ---
 
-Made by **ItOmegaDev** · https://github.com/ItOmegaDev/OmegaProxy
+Made by **ItOmegaDev** · https://github.com/ItOmegaDev/SignalGate
 
 ---
 
 ## Українською
 
-OmegaProxy - self-hosted edge reverse proxy: Go-шлюз обробляє публічний трафік, Go-агент тунелює локальні сервіси, Node.js/React відповідають за керування та телеметрію.
+SignalGate - self-hosted edge reverse proxy: Go-шлюз обробляє публічний трафік, Go-агент тунелює локальні сервіси, Node.js/React відповідають за керування та телеметрію.
 
 Швидкий старт:
 
 ```bash
 cp .env.example .env
-# заповніть EDGEPROXY_API_KEYS (або EDGEPROXY_API_KEY) та EDGEPROXY_INTERNAL_SECRET (openssl rand -hex 32)
+# заповніть SIGNALGATE_API_KEYS (або SIGNALGATE_API_KEY) та SIGNALGATE_INTERNAL_SECRET (openssl rand -hex 32)
 npm ci && make build
-./bin/edgeproxy-gateway -http-port 8080 -tls-port 8443 -tunnel-port 4242
+./bin/signalgate-gateway -http-port 8080 -tls-port 8443 -tunnel-port 4242
 npm run dev
 ```
 
 Важливо:
 
-- Панель за замовчуванням слухає `127.0.0.1`; для віддаленого доступу задайте `EDGEPROXY_API_KEYS` (ролі admin/viewer) або `EDGEPROXY_API_KEY`. Опційно вмикається TOTP через `EDGEPROXY_TOTP_SECRET`.
+- Панель за замовчуванням слухає `127.0.0.1`; для віддаленого доступу задайте `SIGNALGATE_API_KEYS` (ролі admin/viewer) або `SIGNALGATE_API_KEY`. Опційно вмикається TOTP через `SIGNALGATE_TOTP_SECRET`.
 - Firestore-правила закриті повністю; сервер працює через Admin SDK.
 - Токени агентів зберігаються лише як SHA-256-хеш.
 - TLS у шлюзі **самопідписаний** (ACME доступний при збірці з `-tags acme`); тунель `:4242` за замовчуванням працює через TLS, для self-signed сертифіката агенту потрібен `-tunnel-ca`.

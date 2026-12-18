@@ -45,7 +45,7 @@ export const MeshTopology: React.FC<MeshTopologyProps> = ({
       edgeTitle: 'VPS / Cloud Gateway (Edge Node)',
       edgeLocation: 'Конфігурується прапорцем -domain (SNI TLS termination)',
       edgeFeature1: 'Traffic Router: Rust/Go Core (Epoll / async I/O, C10K concurrency)',
-      edgeFeature2: 'TLS Termination: Автоматичний випуск Let\'s Encrypt Wildcard (*.edgeproxy.mesh)',
+      edgeFeature2: 'TLS Termination: Автоматичний випуск Let\'s Encrypt Wildcard (*.signalgate.mesh)',
       edgeFeature3: 'DDoS Shield & Rate Limiter: Алгоритм Token Bucket у пам\'яті процесу',
       tunnelTitle: 'Зашифрований Мультиплексований Тунель',
       natTraversal: 'Транспорт: TCP тунель із TLS за замовчуванням',
@@ -62,9 +62,9 @@ export const MeshTopology: React.FC<MeshTopologyProps> = ({
       rps: 'RPS (Запитів/сек)',
       latencyP50: 'Затримка p50 / p95 / p99',
       bandwidth: 'Пропускна здатність',
-      cpuRam: 'Ресурси Edge Gateway',
+      cpuRam: 'Ресурси SignalGate Gateway',
       tracerTitle: 'Інтерактивний Трасувальник Пакета (6 Етапів Обробки)',
-      tracerSubtitle: 'Покрокова візуалізація проходження запиту від клієнта через Edge Gateway та тунель до localhost:3000',
+      tracerSubtitle: 'Покрокова візуалізація проходження запиту від клієнта через SignalGate Gateway та тунель до localhost:3000',
       runTraceBtn: 'Запустити Трасування Запиту',
       tracing: 'Трасування...',
     },
@@ -76,7 +76,7 @@ export const MeshTopology: React.FC<MeshTopologyProps> = ({
       edgeTitle: 'VPS / Cloud Gateway (Edge Node)',
       edgeLocation: 'Configured via -domain flag (SNI TLS termination)',
       edgeFeature1: 'Traffic Router: Rust/Go Core (Epoll / async I/O, C10K concurrency)',
-      edgeFeature2: 'TLS Termination: Automated Let\'s Encrypt Wildcard (*.edgeproxy.mesh)',
+      edgeFeature2: 'TLS Termination: Automated Let\'s Encrypt Wildcard (*.signalgate.mesh)',
       edgeFeature3: 'DDoS Shield & Rate Limiter: In-process Token Bucket algorithm',
       tunnelTitle: 'Encrypted Multiplexed Tunnel',
       natTraversal: 'Transport: TCP tunnel with TLS enabled by default',
@@ -88,14 +88,14 @@ export const MeshTopology: React.FC<MeshTopologyProps> = ({
       localFeature3: 'Local REST API & connection health watchdog',
       runNatTest: 'NAT check (local UI)',
       natSuccess: 'Local check finished: no STUN probe is executed from the UI',
-      metricsHeader: 'Real-time Edge Mesh Telemetry',
+      metricsHeader: 'Real-time SignalGate Mesh Telemetry',
       activeTunnels: 'Active Tunnels',
       rps: 'RPS (Req/Sec)',
       latencyP50: 'Latency p50 / p95 / p99',
       bandwidth: 'Bandwidth (In / Out)',
-      cpuRam: 'Edge Gateway Resources',
+      cpuRam: 'SignalGate Gateway Resources',
       tracerTitle: 'Interactive 6-Stage Packet Tracer',
-      tracerSubtitle: 'Step-by-step inspection from internet client through Edge Gateway & tunnel to localhost:3000',
+      tracerSubtitle: 'Step-by-step inspection from internet client through SignalGate Gateway & tunnel to localhost:3000',
       runTraceBtn: 'Trace Sample Request',
       tracing: 'Tracing...',
     },
@@ -431,7 +431,7 @@ export const MeshTopology: React.FC<MeshTopologyProps> = ({
  <div key={tun.id} className="flex items-center justify-between p-2 bg-[var(--paper-2)] border border-[var(--line)]">
                       <div className="flex items-center gap-1.5 truncate">
  <span className="w-2 h-2 rounded-full bg-[var(--accent)] flex-shrink-0"></span>
-                        <span className="text-[var(--accent)] font-medium truncate">{tun.subdomain}.edgeproxy.mesh</span>
+                        <span className="text-[var(--accent)] font-medium truncate">{tun.subdomain}.signalgate.mesh</span>
                       </div>
                       <div className="text-[var(--muted)] flex items-center gap-1 flex-shrink-0">
                         <span>→</span>
@@ -499,7 +499,7 @@ export const MeshTopology: React.FC<MeshTopologyProps> = ({
             </div>
             <h4 className="font-bold text-[var(--text)] text-xs">Ingress Listener (Netty / Tokio)</h4>
             <p className="text-[11px] text-[var(--muted)] mt-1 leading-relaxed">
-              Accepts client socket on :443. Peeks first packet chunk to parse SNI / Host: <span className="text-[var(--accent)]">cloud.edgeproxy.mesh</span>
+              Accepts client socket on :443. Peeks first packet chunk to parse SNI / Host: <span className="text-[var(--accent)]">cloud.signalgate.mesh</span>
             </p>
           </div>
 
@@ -521,7 +521,7 @@ export const MeshTopology: React.FC<MeshTopologyProps> = ({
             </div>
             <h4 className="font-bold text-[var(--text)] text-xs">TLS Termination & ACME</h4>
             <p className="text-[11px] text-[var(--muted)] mt-1 leading-relaxed">
-              Matches wildcard certificate (*.edgeproxy.mesh). Decrypts TLS 1.3 payload using ChaCha20-Poly1305.
+              Matches wildcard certificate (*.signalgate.mesh). Decrypts TLS 1.3 payload using ChaCha20-Poly1305.
             </p>
           </div>
 

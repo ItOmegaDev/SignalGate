@@ -54,7 +54,7 @@ export const TunnelsView: React.FC<TunnelsViewProps> = ({
   const t = {
     ua: {
       title: 'Керування Тунелями та Портами',
-      subtitle: 'Динамічна публікація локальних сервісів у глобальний інтернет через зашифрований Edge Mesh',
+      subtitle: 'Динамічна публікація локальних сервісів у глобальний інтернет через зашифрований SignalGate Mesh',
       newTunnelBtn: 'Створити Тунель',
       searchPlaceholder: 'Пошук за назвою, піддоменом або портом...',
       autoDiscoveryTitle: 'Виявлені локальні сервіси (Auto-Discovery):',
@@ -85,7 +85,7 @@ export const TunnelsView: React.FC<TunnelsViewProps> = ({
     },
     en: {
       title: 'Tunnel & Dynamic Port Management',
-      subtitle: 'Publish local services to the public internet securely through encrypted Edge Mesh',
+      subtitle: 'Publish local services to the public internet securely through encrypted SignalGate Mesh',
       newTunnelBtn: 'Create Tunnel',
       searchPlaceholder: 'Filter by name, subdomain, or port...',
       autoDiscoveryTitle: 'Detected Local Services (Auto-Discovery):',
@@ -293,7 +293,7 @@ export const TunnelsView: React.FC<TunnelsViewProps> = ({
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {filteredTunnels.map((tunnel, idx) => {
-          const publicUrl = `https://${tunnel.subdomain}.edgeproxy.mesh`;
+          const publicUrl = `https://${tunnel.subdomain}.signalgate.mesh`;
           const isOnline = tunnel.status === 'online';
 
           return (
@@ -439,7 +439,7 @@ export const TunnelsView: React.FC<TunnelsViewProps> = ({
  className="w-full bg-[var(--paper)] border border-[var(--line)] -l px-3 py-2 text-[var(--text)] focus:outline-none focus:border-[var(--ok)]"
                     />
  <span className="bg-[var(--paper-2)] text-[var(--muted)] px-2 py-2 -r border border-l-0 border-[var(--line)] text-[10px]">
-                      .edgeproxy.mesh
+                      .signalgate.mesh
                     </span>
                   </div>
                 </div>

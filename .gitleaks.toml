@@ -1,7 +1,7 @@
 # Project-level gitleaks config.
 # Extends the default ruleset; allowlists the auto-generated, gitignored
 # self-signed dev certificates so `make security` stays green.
-title = "OmegaProxy secret scan"
+title = "SignalGate secret scan"
 
 [extend]
 useDefault = true

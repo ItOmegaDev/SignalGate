@@ -1,4 +1,4 @@
-// API and WebSocket Client Service for OmegaProxy Full-Stack Architecture
+// API and WebSocket Client Service for SignalGate Full-Stack Architecture
 
 export interface BackendTunnel {
   id: string;
@@ -20,8 +20,8 @@ export interface BackendTunnel {
   token?: string;
 }
 
-const API_KEY_STORAGE = 'edgeproxy_api_key';
-const TOTP_STORAGE = 'edgeproxy_totp';
+const API_KEY_STORAGE = 'signalgate_api_key';
+const TOTP_STORAGE = 'signalgate_totp';
 
 export function getStoredApiKey(): string | null {
   try {
@@ -64,11 +64,11 @@ export function setStoredTotp(code: string): void {
  */
 function apiFetch(input: RequestInfo | URL, init: RequestInit = {}): Promise<Response> {
   const headers = new Headers(init.headers);
-  headers.set('X-OmegaProxy-CSRF', '1');
+  headers.set('X-SignalGate-CSRF', '1');
   const key = getStoredApiKey();
   if (key) headers.set('Authorization', `Bearer ${key}`);
   const totp = getStoredTotp();
-  if (totp) headers.set('X-OmegaProxy-TOTP', totp);
+  if (totp) headers.set('X-SignalGate-TOTP', totp);
   return fetch(input, { ...init, headers });
 }
 
@@ -312,7 +312,7 @@ export const api = {
         const apiKey = getStoredApiKey();
         const totp = getStoredTotp();
         ws = apiKey
-          ? new WebSocket(wsUrl, totp ? ['edgeproxy', apiKey, totp] : ['edgeproxy', apiKey])
+          ? new WebSocket(wsUrl, totp ? ['signalgate', apiKey, totp] : ['signalgate', apiKey])
           : new WebSocket(wsUrl);
 
         ws.onopen = () => {

@@ -1,5 +1,5 @@
 {
-  "name": "OmegaProxy",
+  "name": "SignalGate",
   "description": "Go-based network infrastructure: reverse proxy, tunnel, dashboard",
   "requestFramePermissions": [],
   "majorCapabilities": [

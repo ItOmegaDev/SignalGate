@@ -130,7 +130,7 @@ export interface BinaryFrame {
   payloadLength: number; // 4 Bytes (u32)
   payloadData: string; // N Bytes (Headers + Body or Ping token)
   hexDump: string;
-  source: 'edge_gateway' | 'local_agent';
+  source: 'signalgate_gateway' | 'local_agent';
 }
 
 // Section 4: Relational Database Schema Models (PostgreSQL)

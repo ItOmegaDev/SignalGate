@@ -1,6 +1,6 @@
 # Optional PostgreSQL reference schema
 
-These SQL files describe a relational model for EdgeProxy. They are **not applied
+These SQL files describe a relational model for SignalGate. They are **not applied
 by the running control plane** — `src/server/db.ts` uses Firebase Firestore via the
 Admin SDK, or in-memory state when credentials are absent.
 

@@ -248,7 +248,7 @@ export const TrafficInspector: React.FC<TrafficInspectorProps> = ({
                         </span>
                       </td>
                       <td className="py-2 px-3 text-[var(--text)] max-w-xs truncate">
-                        <span className="text-[var(--muted)]">{req.subdomain}.edgeproxy.mesh</span>
+                        <span className="text-[var(--muted)]">{req.subdomain}.signalgate.mesh</span>
                         <span className="text-[var(--ink)] font-medium">{req.path}</span>
                       </td>
                       <td className="py-2 px-3 text-[var(--muted)] whitespace-nowrap">

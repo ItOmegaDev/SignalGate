@@ -13,7 +13,7 @@ Include:
 
 ## Threat model
 
-OmegaProxy has three trust zones:
+SignalGate has three trust zones:
 
 | Zone | Components | Trust |
 | --- | --- | --- |
@@ -30,7 +30,7 @@ Data at rest lives in Firestore and is accessed only through the Firebase Admin 
 - **Constant-time comparisons** for API keys, IPC secrets and tunnel token hashes.
 - **Firestore rules** deny all direct client reads/writes.
 - **Internal IPC isolation:** separate listener, shared secret, method checks, body limits, no public route.
-- **Admin API:** named bearer keys with admin/viewer roles (`EDGEPROXY_API_KEYS`) or legacy admin key (`EDGEPROXY_API_KEY`), optional RFC 6238 TOTP MFA (`EDGEPROXY_TOTP_SECRET`), read-only viewer enforcement, loopback + CSRF header in local mode, origin validation. Invalid non-empty key lists fail closed at startup.
+- **Admin API:** named bearer keys with admin/viewer roles (`SIGNALGATE_API_KEYS`) or legacy admin key (`SIGNALGATE_API_KEY`), optional RFC 6238 TOTP MFA (`SIGNALGATE_TOTP_SECRET`), read-only viewer enforcement, loopback + CSRF header in local mode, origin validation. Invalid non-empty key lists fail closed at startup.
 - **Input validation:** subdomains, ports, protocols, IPs, paths, query shape, document collections.
 - **Output hygiene:** credentials redacted from users/collections; generic error messages.
 - **Limits:** 1 MB JSON bodies, 64 KB tunnel frames, 10 s handshake deadline.
@@ -40,12 +40,12 @@ Data at rest lives in Firestore and is accessed only through the Firebase Admin 
 
 ## Deployment checklist
 
-- [ ] `EDGEPROXY_API_KEYS` entries (or legacy `EDGEPROXY_API_KEY`) use at least 32 random bytes; viewers only where read-only access is intended.
-- [ ] `EDGEPROXY_INTERNAL_SECRET` is independent from the API key and at least 32 random bytes.
+- [ ] `SIGNALGATE_API_KEYS` entries (or legacy `SIGNALGATE_API_KEY`) use at least 32 random bytes; viewers only where read-only access is intended.
+- [ ] `SIGNALGATE_INTERNAL_SECRET` is independent from the API key and at least 32 random bytes.
 - [ ] The dashboard is not published on `0.0.0.0`; use loopback + SSH tunnel or an authenticated reverse proxy.
 - [ ] Firestore rules are deployed from this repository and still deny all client access.
 - [ ] Service-account JSON is mounted as a secret, never committed or baked into an image.
-- [ ] `EDGEPROXY_TOTP_SECRET` is set for remote access, and codes are delivered out of band.
+- [ ] `SIGNALGATE_TOTP_SECRET` is set for remote access, and codes are delivered out of band.
 - [ ] The tunnel port `:4242` is restricted to trusted networks or protected by WireGuard/mTLS (`-tunnel-tls=true` is the default; keep it on).
 - [ ] TLS certificates are replaced with publicly trusted ones if browsers must connect without warnings (build with `-tags acme` and run with `-acme`).
 - [ ] `gitleaks dir . --redact --no-banner` is clean before release.

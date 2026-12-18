@@ -1,5 +1,5 @@
 -- ==========================================================
--- EdgeProxy Relational Data Architecture (PostgreSQL 16)
+-- SignalGate Relational Data Architecture (PostgreSQL 16)
 -- File: 01_schema.sql
 -- ==========================================================
 

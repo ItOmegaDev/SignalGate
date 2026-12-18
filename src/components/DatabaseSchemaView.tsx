@@ -28,7 +28,7 @@ interface DatabaseSchemaViewProps {
   language: 'ua' | 'en';
 }
 
-const SQL_DDL = `-- PostgreSQL & Firestore Schema for OmegaProxy & Traffic Mesh
+const SQL_DDL = `-- PostgreSQL & Firestore Schema for SignalGate & Traffic Mesh
 -- 1. Users Collection / Table
 CREATE TABLE users (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -118,7 +118,7 @@ export const DatabaseSchemaView: React.FC<DatabaseSchemaViewProps> = ({ language
     engine: 'Firebase Firestore (Google Cloud)',
     isReady: true,
     projectId: 'influential-graph-nj1d7',
-    databaseId: 'ai-studio-edgeproxytraffic-8ae9f396-b7a2-4678-b3cb-c06f9bd459fd',
+    databaseId: 'ai-studio-signalgatetraffic-8ae9f396-b7a2-4678-b3cb-c06f9bd459fd',
     status: 'connected',
     collections: ['tunnels', 'traffic_logs', 'users', 'rate_limit_rules'],
   });
@@ -218,7 +218,7 @@ export const DatabaseSchemaView: React.FC<DatabaseSchemaViewProps> = ({ language
       if (backendUsers && Array.isArray(backendUsers)) {
         setUsers(backendUsers.map((u, i) => ({
           id: u.id || `usr-${i + 1}`,
-          email: u.email || 'admin@omegaproxy.mesh',
+          email: u.email || 'admin@signalgate.mesh',
           api_key_hash: u.api_key || 'sha256$719...3b1',
           created_at: u.created_at || new Date().toISOString(),
         })));
@@ -561,7 +561,7 @@ export const DatabaseSchemaView: React.FC<DatabaseSchemaViewProps> = ({ language
                         </span>
                         {item.subdomain && (
                           <span className="text-[var(--accent)] font-bold">
-                            {item.subdomain}.omegaproxy.mesh
+                            {item.subdomain}.signalgate.mesh
                           </span>
                         )}
                         {item.email && (

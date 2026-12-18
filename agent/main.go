@@ -10,17 +10,17 @@ import (
 	"syscall"
 	"time"
 
-	"edgeproxy/agent/client"
-	"edgeproxy/agent/demux"
+	"signalgate/agent/client"
+	"signalgate/agent/demux"
 )
 
 func main() {
-	gatewayAddr := flag.String("gateway", "gateway.omegaproxy.mesh:4242", "Edge Gateway TCP control plane address")
+	gatewayAddr := flag.String("gateway", "gateway.signalgate.mesh:4242", "SignalGate Gateway TCP control plane address")
 	subdomain := flag.String("subdomain", "", "Requested custom subdomain (e.g. 'myapi')")
 	port := flag.Int("port", 3000, "Target local port to expose (e.g. 3000, 8080)")
-	token := flag.String("token", "", "OmegaProxy auth token (strictly required; or EDGEPROXY_TOKEN env / EDGEPROXY_TOKEN_FILE)")
+	token := flag.String("token", "", "SignalGate auth token (strictly required; or SIGNALGATE_TOKEN env / SIGNALGATE_TOKEN_FILE)")
 	tokenFile := flag.String("token-file", "", "Path to file containing the agent token")
-	domain := flag.String("domain", "omegaproxy.mesh", "Base domain shown in the public URL")
+	domain := flag.String("domain", "signalgate.mesh", "Base domain shown in the public URL")
 	autoDiscover := flag.Bool("auto", true, "Auto-discover active listening ports if port is closed")
 	tunnelTLS := flag.Bool("tunnel-tls", true, "Use TLS for the tunnel connection to the gateway (disable only for local debugging)")
 	tunnelCA := flag.String("tunnel-ca", "", "CA bundle to verify the gateway tunnel certificate")
@@ -31,7 +31,7 @@ func main() {
 	// Resolve token from flag, env, or file (avoid leaking via process args).
 	authToken := *token
 	if authToken == "" {
-		authToken = strings.TrimSpace(os.Getenv("EDGEPROXY_TOKEN"))
+		authToken = strings.TrimSpace(os.Getenv("SIGNALGATE_TOKEN"))
 	}
 	if authToken == "" && *tokenFile != "" {
 		data, err := os.ReadFile(*tokenFile)
@@ -40,8 +40,8 @@ func main() {
 		}
 		authToken = strings.TrimSpace(string(data))
 	}
-	if authToken == "" && os.Getenv("EDGEPROXY_TOKEN_FILE") != "" {
-		data, err := os.ReadFile(os.Getenv("EDGEPROXY_TOKEN_FILE"))
+	if authToken == "" && os.Getenv("SIGNALGATE_TOKEN_FILE") != "" {
+		data, err := os.ReadFile(os.Getenv("SIGNALGATE_TOKEN_FILE"))
 		if err != nil {
 			log.Fatalf("[FATAL] Cannot read token file: %v", err)
 		}
@@ -50,7 +50,7 @@ func main() {
 
 	// Strict token enforcement
 	if authToken == "" {
-		log.Fatal("[FATAL] Missing required auth token. Pass -token, EDGEPROXY_TOKEN, or -token-file.")
+		log.Fatal("[FATAL] Missing required auth token. Pass -token, SIGNALGATE_TOKEN, or -token-file.")
 	}
 
 	if *subdomain == "" {
@@ -58,7 +58,7 @@ func main() {
 	}
 
 	fmt.Println("================================================================")
-	fmt.Println("  OmegaProxy Local Agent (CLI v1.0.0-PROD) - Zero-Config Tunnel  ")
+	fmt.Println("  SignalGate Local Agent (CLI v1.0.0-PROD) - Zero-Config Tunnel  ")
 	fmt.Println("  Made by ItOmegaDev")
 	fmt.Println("================================================================")
 	fmt.Printf("  Target Port     : http://127.0.0.1:%d\n", *port)

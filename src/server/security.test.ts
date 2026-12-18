@@ -22,7 +22,7 @@ test("generateToken produces unique prefixed 256-bit tokens", () => {
   assert.notEqual(a, b);
   assert.ok(a.startsWith(TOKEN_PREFIX));
   assert.equal(a.length, TOKEN_PREFIX.length + 64);
-  assert.match(a, /^edg_tok_[0-9a-f]{64}$/);
+  assert.match(a, /^sg_tok_[0-9a-f]{64}$/);
 });
 
 test("hashToken is deterministic and does not contain the plaintext", () => {

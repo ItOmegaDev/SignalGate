@@ -56,7 +56,7 @@ export const TerminalUI: React.FC<TerminalUIProps> = ({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[var(--accent)] pb-3 mb-4">
         <div className="flex items-center gap-2 text-[var(--text)]">
           <TerminalIcon className="w-4 h-4 text-[var(--accent)]" />
-          <span className="font-bold tracking-wider">OMEGAPROXY TERMINAL UI (TUI)</span>
+          <span className="font-bold tracking-wider">SIGNALGATE TERMINAL UI (TUI)</span>
           <span className="text-[var(--muted)] text-[10px]">v1.0.0</span>
           {isAttackActive && (
  <span className="bg-[var(--bad)] text-[var(--bg)] border border-[var(--bad)] px-1.5 py-0.2 text-[10px]">
@@ -168,7 +168,7 @@ export const TerminalUI: React.FC<TerminalUIProps> = ({
       │ 
       ▼ HTTPS:443 / QUIC:443
 ┌────────────────────────────────────────────────────────┐
-│ Edge Gateway (OmegaProxy Go core)                      │
+│ SignalGate Gateway (SignalGate Go core)                      │
 │ • State: In-Memory Token Bucket                        │
 │ • Active WS readers: ${telemetry.activeConnections} socket streams            │
 │ • Latencies: p50=${telemetry.p50LatencyMs}ms / p95=${telemetry.p95LatencyMs}ms / p99=${telemetry.p99LatencyMs}ms     │
@@ -192,7 +192,7 @@ export const TerminalUI: React.FC<TerminalUIProps> = ({
                 ) : (
                   tunnels.map((t) => (
                     <div key={t.id} className="flex justify-between text-[var(--ink-2)]">
-                      <span className="text-[var(--accent)]">{t.subdomain}.omegaproxy.mesh</span>
+                      <span className="text-[var(--accent)]">{t.subdomain}.signalgate.mesh</span>
                       <span className="text-[var(--muted)]">→ 127.0.0.1:{t.targetPort} ({t.protocol.toUpperCase()})</span>
                     </div>
                   ))
@@ -245,7 +245,7 @@ export const TerminalUI: React.FC<TerminalUIProps> = ({
               ) : (
                 tunnels.map((t) => (
                   <tr key={t.id} className="text-[var(--ink-2)]">
-                    <td className="py-1 text-[var(--accent)] font-bold">{t.subdomain}.omegaproxy.mesh</td>
+                    <td className="py-1 text-[var(--accent)] font-bold">{t.subdomain}.signalgate.mesh</td>
                     <td className="py-1">{t.targetHost}:{t.targetPort}</td>
                     <td className="py-1 uppercase text-[var(--muted)]">{t.protocol}</td>
                     <td className="py-1 text-[var(--text)]">{t.activeStreams}</td>
@@ -362,7 +362,7 @@ export const TerminalUI: React.FC<TerminalUIProps> = ({
       <div className="mt-4 pt-3 border-t border-[var(--ok)] text-[var(--muted)] text-[10px] flex flex-col sm:flex-row items-center justify-between gap-2">
         <div>Shortcuts: [1] Overview [2] Tunnels [3] Logs [4] Shield [5] Certs [A] Attack [Q] Exit</div>
         <div className="flex items-center">
-          <span>OmegaProxy v1.0.0</span>
+          <span>SignalGate v1.0.0</span>
           <span className="term-cursor" aria-hidden="true" />
         </div>
       </div>

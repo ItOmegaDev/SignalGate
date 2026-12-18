@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"edgeproxy/gateway/protocol"
-	"edgeproxy/gateway/proxy"
+	"signalgate/gateway/protocol"
+	"signalgate/gateway/proxy"
 )
 
 func sha256Hex(s string) string {
@@ -20,7 +20,7 @@ func sha256Hex(s string) string {
 }
 
 func TestIntegration_StreamResponse(t *testing.T) {
-	router := proxy.NewRouter("edgeproxy.mesh", 1000, 1000)
+	router := proxy.NewRouter("signalgate.mesh", 1000, 1000)
 	// Allow the demo tunnel with a known token.
 	import2 := "testtoken"
 	_ = import2
@@ -70,8 +70,8 @@ func TestIntegration_StreamResponse(t *testing.T) {
 		}
 	}()
 
-	req := httptest.NewRequest(http.MethodGet, "http://demo.edgeproxy.mesh/", nil)
-	req.Host = "demo.edgeproxy.mesh"
+	req := httptest.NewRequest(http.MethodGet, "http://demo.signalgate.mesh/", nil)
+	req.Host = "demo.signalgate.mesh"
 	rr := httptest.NewRecorder()
 
 	done := make(chan struct{})
@@ -95,7 +95,7 @@ func TestIntegration_StreamResponse(t *testing.T) {
 }
 
 func TestIntegration_FrameRst(t *testing.T) {
-	router := proxy.NewRouter("edgeproxy.mesh", 1000, 1000)
+	router := proxy.NewRouter("signalgate.mesh", 1000, 1000)
 	router.SyncAllowedTunnels([]proxy.AllowedTunnelConfig{
 		{Subdomain: "demo", AuthTokenHash: sha256Hex("testtoken"), IsActive: true, MaxRPS: 1000},
 	})
@@ -126,8 +126,8 @@ func TestIntegration_FrameRst(t *testing.T) {
 		}
 	}()
 
-	req := httptest.NewRequest(http.MethodGet, "http://demo.edgeproxy.mesh/", nil)
-	req.Host = "demo.edgeproxy.mesh"
+	req := httptest.NewRequest(http.MethodGet, "http://demo.signalgate.mesh/", nil)
+	req.Host = "demo.signalgate.mesh"
 	rr := httptest.NewRecorder()
 
 	done := make(chan struct{})

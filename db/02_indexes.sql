@@ -1,5 +1,5 @@
 -- ==========================================================
--- EdgeProxy Composite & Partial Performance Indexes
+-- SignalGate Composite & Partial Performance Indexes
 -- File: 02_indexes.sql
 -- ==========================================================
 

@@ -170,7 +170,7 @@ export class TrafficEngine {
       timestamp: Date.now(),
       method,
       path,
-      host: `${sub}.edgeproxy.mesh`,
+      host: `${sub}.signalgate.mesh`,
       subdomain: sub,
       clientIp: ip,
       countryCode: isAttack ? 'RU' : COUNTRIES[Math.floor(Math.random() * COUNTRIES.length)],
@@ -187,7 +187,7 @@ export class TrafficEngine {
       bucketRemainingTokens: Math.floor(this.config.currentTokens),
       bucketCapacity: this.config.capacity,
       requestHeaders: {
-        Host: `${sub}.edgeproxy.mesh`,
+        Host: `${sub}.signalgate.mesh`,
         'User-Agent': isAttack ? 'AttackBot/1.0' : 'Mozilla/5.0 (Compatible; EdgeMesh)',
         Accept: 'application/json, text/html, */*',
         'X-Forwarded-For': ip,
@@ -198,7 +198,7 @@ export class TrafficEngine {
       },
       responseHeaders: {
         'Content-Type': path.endsWith('.css') ? 'text/css' : path.endsWith('.js') ? 'application/javascript' : 'application/json',
-        'X-Edge-Router': 'OmegaProxy/v2.4-mesh',
+        'X-Edge-Router': 'SignalGate/v2.4-mesh',
         'X-RateLimit-Limit': String(this.config.capacity),
         'X-RateLimit-Remaining': String(Math.floor(this.config.currentTokens)),
         'X-RateLimit-Reset': '1',

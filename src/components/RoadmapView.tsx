@@ -30,7 +30,7 @@ export const RoadmapView: React.FC<RoadmapViewProps> = ({ language }) => {
   const t = {
     ua: {
       title: 'Покроковий План Розробки та Технологічний Стек',
-      subtitle: '5 інженерних етапів реалізації OmegaProxy з бенчмарками, перевірочними тестами та специфікацією коду',
+      subtitle: '5 інженерних етапів реалізації SignalGate з бенчмарками, перевірочними тестами та специфікацією коду',
       stagesTitle: 'Етапи Реалізації (Roadmap 1 - 5)',
       techStackTitle: 'Рекомендований Технологічний Стек (Розділ 6)',
       keyComponents: 'Ключові архітектурні компоненти:',
@@ -40,7 +40,7 @@ export const RoadmapView: React.FC<RoadmapViewProps> = ({ language }) => {
       benchmarksTitle: 'Результати бенчмарків продуктивності:',
       copyCode: 'Копіювати код',
       copied: 'Скопійовано!',
-      stackEdgeGateway: 'Edge Gateway (VPS-нода): Rust (Tokio/Hyper) або Go (net/http)',
+      stackEdgeGateway: 'SignalGate Gateway (VPS-нода): Rust (Tokio/Hyper) або Go (net/http)',
       stackEdgeDesc: 'Забезпечує надвисоку пропускну здатність (150,000+ RPS), epoll / kqueue пул потоків та мінімальне споживання RAM (< 30 MB).',
       stackStorage: 'Сховище: Redis (Кеш, Сесії, Token Bucket) + PostgreSQL (Схема даних)',
       stackStorageDesc: 'Redis гарантує перевірку лімітів за < 0.1ms. PostgreSQL надійно зберігає облікові записи користувачів, субдомени та історію запитів.',
@@ -51,7 +51,7 @@ export const RoadmapView: React.FC<RoadmapViewProps> = ({ language }) => {
     },
     en: {
       title: 'Engineering Implementation Roadmap & Tech Stack',
-      subtitle: '5 core developmental milestones for OmegaProxy with runnable benchmarks, verification suites & code samples',
+      subtitle: '5 core developmental milestones for SignalGate with runnable benchmarks, verification suites & code samples',
       stagesTitle: 'Development Roadmap (Stages 1 - 5)',
       techStackTitle: 'Recommended Technology Stack (Section 6)',
       keyComponents: 'Core Architectural Components:',
@@ -61,7 +61,7 @@ export const RoadmapView: React.FC<RoadmapViewProps> = ({ language }) => {
       benchmarksTitle: 'Performance Benchmark Metrics:',
       copyCode: 'Copy Code',
       copied: 'Copied!',
-      stackEdgeGateway: 'Edge Gateway (Cloud Node): Rust (Tokio/Hyper) or Go (net/http)',
+      stackEdgeGateway: 'SignalGate Gateway (Cloud Node): Rust (Tokio/Hyper) or Go (net/http)',
       stackEdgeDesc: 'Delivers ultra-high throughput (150,000+ RPS), epoll/kqueue async loops and lean memory footprint (< 30 MB).',
       stackStorage: 'Storage: Redis (Session Cache, Token Bucket) + PostgreSQL (Database Schema)',
       stackStorageDesc: 'Redis enables microsecond rate-limiting checks (< 0.1ms). PostgreSQL persists user identities and audit logs.',

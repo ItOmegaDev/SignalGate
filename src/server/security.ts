@@ -2,7 +2,7 @@ import crypto from "crypto";
 import { isIP } from "node:net";
 
 /**
- * Shared security primitives for the OmegaProxy control plane.
+ * Shared security primitives for the SignalGate control plane.
  *
  * Rules:
  * - Tokens are generated with a CSPRNG and never derived from user input.
@@ -10,7 +10,7 @@ import { isIP } from "node:net";
  * - Secret comparisons are constant-time.
  */
 
-export const TOKEN_PREFIX = "edg_tok_";
+export const TOKEN_PREFIX = "sg_tok_";
 export const MIN_API_KEY_LENGTH = 24;
 export const TOKEN_HASH_LENGTH = 64; // SHA-256 hex
 
@@ -25,7 +25,7 @@ export const ALLOWED_COLLECTIONS = new Set([
 const SECRET_KEY_PATTERN = /(api[_-]?key|token|secret|password|passwd|private[_-]?key|auth[_-]?pass)/i;
 const RESERVED_SUBDOMAINS = new Set(["www", "api", "admin", "internal", "mail", "root"]);
 
-/** Generates a 256-bit tunnel/agent token, e.g. `edg_tok_<64 hex chars>`. */
+/** Generates a 256-bit tunnel/agent token, e.g. `sg_tok_<64 hex chars>`. */
 export function generateToken(): string {
   return TOKEN_PREFIX + crypto.randomBytes(32).toString("hex");
 }
@@ -112,7 +112,7 @@ export interface ApiUser {
 }
 
 /**
- * Parses EDGEPROXY_API_KEYS: comma-separated `name:key[:role]` entries.
+ * Parses SIGNALGATE_API_KEYS: comma-separated `name:key[:role]` entries.
  * Keys must be URL-safe and at least MIN_API_KEY_LENGTH chars. Invalid entries
  * are dropped so a typo cannot create an empty-credential account.
  */

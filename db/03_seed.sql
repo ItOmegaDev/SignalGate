@@ -1,14 +1,14 @@
 -- ==========================================================
--- EdgeProxy Staging & Dev Seed Data
+-- SignalGate Staging & Dev Seed Data
 -- File: 03_seed.sql
 -- ==========================================================
 
 -- Development-only seed data. Replace the placeholder hash before use and never
 -- commit a real API key. Generate a hash with:
---   printf '%s' "$EDGEPROXY_API_KEY" | sha256sum
+--   printf '%s' "$SIGNALGATE_API_KEY" | sha256sum
 INSERT INTO users (id, email, api_key_hash, plan_tier, max_tunnels, max_rps)
 VALUES 
-    ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'dev@edgeproxy.mesh', 'REPLACE_WITH_SHA256_HEX_OF_API_KEY', 'enterprise', 20, 500)
+    ('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', 'dev@signalgate.mesh', 'REPLACE_WITH_SHA256_HEX_OF_API_KEY', 'enterprise', 20, 500)
 ON CONFLICT (email) DO NOTHING;
 
 INSERT INTO tunnels (id, user_id, subdomain, target_host, target_port, protocol, tls_status, is_active)

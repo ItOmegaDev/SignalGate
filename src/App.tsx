@@ -33,7 +33,7 @@ export default function App() {
   const [language, setLanguage] = useState<'ua' | 'en'>('ua');
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
     try {
-      const v = localStorage.getItem('edgeproxy.theme');
+      const v = localStorage.getItem('signalgate.theme');
       if (v === 'light' || v === 'dark') return v;
     } catch {}
     return 'dark';
@@ -70,7 +70,7 @@ export default function App() {
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
-    try { localStorage.setItem('edgeproxy.theme', theme); } catch {}
+    try { localStorage.setItem('signalgate.theme', theme); } catch {}
   }, [theme]);
 
   const engineRef = useRef<TrafficEngine | null>(null);
@@ -130,7 +130,7 @@ export default function App() {
           timestamp: new Date(l.timestamp).getTime() || Date.now(),
           method: l.method as any,
           path: l.path,
-          host: `${l.subdomain}.edgeproxy.mesh`,
+          host: `${l.subdomain}.signalgate.mesh`,
           subdomain: l.subdomain,
           clientIp: l.clientIp,
           countryCode: '',
@@ -144,8 +144,8 @@ export default function App() {
           protocol: 'tcp',
           tlsCipher: '',
           decision: l.blockedByShield ? 'rate_limited' : 'allowed',
-          requestHeaders: { 'Host': `${l.subdomain}.edgeproxy.mesh`, 'User-Agent': 'OmegaProxy-Client/1.0' },
-          responseHeaders: { 'Server': 'OmegaProxy-Mesh' },
+          requestHeaders: { 'Host': `${l.subdomain}.signalgate.mesh`, 'User-Agent': 'SignalGate-Client/1.0' },
+          responseHeaders: { 'Server': 'SignalGate-Mesh' },
         }));
         setRequests(mapped);
       }
@@ -172,7 +172,7 @@ export default function App() {
             timestamp: new Date(l.timestamp).getTime() || Date.now(),
             method: l.method as any,
             path: l.path,
-            host: `${l.subdomain}.edgeproxy.mesh`,
+            host: `${l.subdomain}.signalgate.mesh`,
             subdomain: l.subdomain,
             clientIp: l.clientIp,
             countryCode: '',
@@ -186,8 +186,8 @@ export default function App() {
             protocol: 'tcp',
             tlsCipher: '',
             decision: l.blockedByShield ? 'rate_limited' : 'allowed',
-            requestHeaders: { 'Host': `${l.subdomain}.edgeproxy.mesh` },
-            responseHeaders: { 'Server': 'OmegaProxy-Mesh' },
+            requestHeaders: { 'Host': `${l.subdomain}.signalgate.mesh` },
+            responseHeaders: { 'Server': 'SignalGate-Mesh' },
           };
           setRequests((prev) => [newReq, ...prev.slice(0, 100)]);
           setTelemetry((prev) => ({
@@ -386,7 +386,7 @@ export default function App() {
   const handleIssueCert = async (certData: Partial<SSLCertificate>) => {
     try {
       const issued = await api.issueCert({
-        domain: certData.domain || 'custom.edgeproxy.mesh',
+        domain: certData.domain || 'custom.signalgate.mesh',
         wildcard: certData.wildcard ?? true,
         challengeType: certData.challengeType || 'DNS-01',
       });
@@ -526,7 +526,7 @@ export default function App() {
         <div className="max-w-[1440px] mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <span className={`w-1.5 h-1.5 ${isWsConnected ? 'bg-[var(--ok)]' : 'bg-[var(--warn)]'}`} />
-            <span>OmegaProxy - Go-based network infrastructure (vpn.how)</span>
+            <span>SignalGate - Go-based network infrastructure (vpn.how)</span>
             <span className="text-[var(--faint)]">/</span>
             <span className="uppercase tracking-wider">{isWsConnected ? 'WS LIVE' : 'WS OFFLINE'}</span>
           </div>

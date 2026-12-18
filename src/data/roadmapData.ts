@@ -30,7 +30,7 @@ export const ROADMAP_STAGES: RoadmapStage[] = [
     ],
     codeSampleTitle: 'Rust Tokio / Go Core - Ingress Host Listener',
     codeSampleLanguage: 'rust',
-    codeSample: `// Edge Gateway: Ingress Listener (Tokio Async TCP)
+    codeSample: `// SignalGate Gateway: Ingress Listener (Tokio Async TCP)
 use tokio::net::{TcpListener, TcpStream};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 
@@ -118,7 +118,7 @@ export function unpackFrame(buffer: Uint8Array) {
     ],
     codeSampleTitle: 'Auto ACME v2 TLS-ALPN-01 Certificate Handler',
     codeSampleLanguage: 'go',
-    codeSample: `// Edge Gateway: Automated ACME Let's Encrypt Provider
+    codeSample: `// SignalGate Gateway: Automated ACME Let's Encrypt Provider
 package main
 
 import (
@@ -131,7 +131,7 @@ func createSecureTLSConfig(domain string) *tls.Config {
     certManager := autocert.Manager{
         Prompt:     autocert.AcceptTOS,
         HostPolicy: autocert.HostWhitelist(domain, "*." + domain),
-        Cache:      autocert.DirCache("/var/edgeproxy/certs"),
+        Cache:      autocert.DirCache("/var/signalgate/certs"),
     }
 
     return &tls.Config{
@@ -191,7 +191,7 @@ impl TokenBucket {
     step: 5,
     nameUa: 'UI/UX (CLI та Веб-панель Аналітики)',
     nameEn: 'UI/UX (CLI & Real-time Analytics Dashboard)',
-    subtitleUa: 'Зручний CLI-клієнт (\`edgeproxy tunnel 3000 --subdomain myapp\`) та веб-панель з графіками latency, RPS та логами',
+    subtitleUa: 'Зручний CLI-клієнт (\`signalgate tunnel 3000 --subdomain myapp\`) та веб-панель з графіками latency, RPS та логами',
     subtitleEn: 'Ergonomic zero-dependency CLI agent and real-time dashboard with latency waterfall and packet inspection',
     status: 'completed' as const,
     keyComponents: [
@@ -202,22 +202,22 @@ impl TokenBucket {
     ],
     codeSampleTitle: 'Local Agent CLI Runner (Go / TypeScript)',
     codeSampleLanguage: 'go',
-    codeSample: `// Local CLI Agent: Expose local port to Edge Mesh
+    codeSample: `// Local CLI Agent: Expose local port to SignalGate Mesh
 package main
 
 import (
     "flag"
     "fmt"
-    "github.com/edgeproxy/mesh-agent/tunnel"
+    "github.com/signalgate/mesh-agent/tunnel"
 )
 
 func main() {
     port := flag.Int("port", 3000, "Local port to expose")
-    subdomain := flag.String("subdomain", "myapp", "Subdomain on omegaproxy.mesh")
+    subdomain := flag.String("subdomain", "myapp", "Subdomain on signalgate.mesh")
     flag.Parse()
 
-    fmt.Printf("🚀 Connecting localhost:%d -> https://%s.omegaproxy.mesh\\n", *port, *subdomain)
-    client := tunnel.NewClient("vps.omegaproxy.mesh:443", *subdomain, *port)
+    fmt.Printf("🚀 Connecting localhost:%d -> https://%s.signalgate.mesh\\n", *port, *subdomain)
+    client := tunnel.NewClient("vps.signalgate.mesh:443", *subdomain, *port)
     client.RunMultiplexLoop()
 }`,
     benchmarks: [

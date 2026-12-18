@@ -63,7 +63,7 @@ export const ProtocolFraming: React.FC<ProtocolFramingProps> = ({ language }) =>
   // Playground input state
   const [customStreamId, setCustomStreamId] = useState<number>(103);
   const [customType, setCustomType] = useState<BinaryFrameType>('DATA');
-  const [customPayload, setCustomPayload] = useState<string>('GET /api/v1/metrics HTTP/1.1\\r\\nHost: api-mesh.omegaproxy.mesh\\r\\n');
+  const [customPayload, setCustomPayload] = useState<string>('GET /api/v1/metrics HTTP/1.1\\r\\nHost: api-mesh.signalgate.mesh\\r\\n');
 
   const t = {
     ua: {
@@ -157,7 +157,7 @@ export const ProtocolFraming: React.FC<ProtocolFramingProps> = ({ language }) =>
       payloadLength: payloadBytes.length,
       payloadData: customPayload,
       hexDump: fullHexDump,
-      source: 'edge_gateway',
+      source: 'signalgate_gateway',
     };
 
     setFrames((prev) => [newFrame, ...prev]);
@@ -429,7 +429,7 @@ export const ProtocolFraming: React.FC<ProtocolFramingProps> = ({ language }) =>
                 <div className="flex items-center gap-2 text-[11px] text-[var(--muted)] flex-shrink-0">
                   <span>{frame.payloadLength} B</span>
                   <span>•</span>
-                  <span>{frame.source === 'edge_gateway' ? 'Edge → Agent' : 'Agent → Edge'}</span>
+                  <span>{frame.source === 'signalgate_gateway' ? 'SignalGate → Agent' : 'Agent → SignalGate'}</span>
                 </div>
               </div>
             );

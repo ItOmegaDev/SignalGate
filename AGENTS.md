@@ -1,4 +1,4 @@
-# OmegaProxy - public ingress (highest risk)
+# SignalGate - public ingress (highest risk)
 
 Inherits all global rules from `~/.config/opencode/AGENTS.md`, including **§8 Public ingress specifics**.
 Project threat model and full findings: `./SECURITY.md` and `/home/omega/Dev/SECURITY.md`.
