@@ -10,13 +10,13 @@ build: build-gateway build-agent build-dashboard
 build-gateway:
 	@echo "==> Compiling EdgeProxy Gateway (Go)..."
 	@mkdir -p $(BIN_DIR)
-	cd gateway && CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o ../$(BIN_DIR)/edgeproxy-gateway .
+	cd gateway && CGO_ENABLED=0 go build -tags acme -trimpath -ldflags="-s -w" -o ../$(BIN_DIR)/edgeproxy-gateway .
 	@echo "    Compiled: $(BIN_DIR)/edgeproxy-gateway"
 
 build-agent:
 	@echo "==> Compiling EdgeProxy Local Agent (Go)..."
 	@mkdir -p $(BIN_DIR)
-	cd agent && CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o ../$(BIN_DIR)/edgeproxy-agent .
+	cd agent && CGO_ENABLED=0 go build -tags acme -trimpath -ldflags="-s -w" -o ../$(BIN_DIR)/edgeproxy-agent .
 	@echo "    Compiled: $(BIN_DIR)/edgeproxy-agent"
 
 build-dashboard:

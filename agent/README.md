@@ -1,16 +1,37 @@
 # OmegaProxy Local Agent (Go CLI)
 
-Lightweight standalone CLI client providing NAT traversal, local port auto-discovery, and multiplexed bi-directional stream forwarding.
+Standalone CLI client that authenticates to the gateway tunnel, opens multiplexed streams, forwards HTTP traffic to a local port, and reports telemetry.
 
 ## Usage
+
 ```bash
-# Build standalone static binary
+# Build
 cd agent
-go build -o edgeproxy-agent main.go
+go build -o ../bin/edgeproxy-agent .
 
-# Expose local port 3000 under subdomain 'myapp'
-./edgeproxy-agent --port=3000 --subdomain=myapp --gateway=gateway.edgeproxy.mesh:4242
+# Expose local port 3000 under subdomain 'myapp'.
+# TLS is on by default; pass -tunnel-ca for a self-signed gateway cert.
+../bin/edgeproxy-agent \
+  -gateway gateway.example.com:4242 \
+  -subdomain myapp \
+  -port 3000 \
+  -token 'edg_tok_...' \
+  -domain example.com \
+  -tunnel-tls=true -tunnel-ca ./certs/tunnel-ca.pem
 
-# Auto-discover local active development servers
-./edgeproxy-agent --auto
+# Auto-discover a local listening port when -port is closed
+../bin/edgeproxy-agent -gateway 127.0.0.1:4242 -subdomain myapp -token 'edg_tok_...' -auto
 ```
+
+## Flags
+
+- `-gateway` gateway tunnel address (default `gateway.omegaproxy.mesh:4242`)
+- `-subdomain` requested subdomain label
+- `-port` local target port (default `3000`)
+- `-token` / `-token-file` agent token (or `EDGEPROXY_TOKEN` / `EDGEPROXY_TOKEN_FILE`)
+- `-domain` base domain for the public URL (default `omegaproxy.mesh`)
+- `-tunnel-tls` TLS for the tunnel (default `true`; disable only for local debugging)
+- `-tunnel-ca` CA bundle to verify the gateway tunnel certificate
+- `-tunnel-server-name` override TLS server name
+- `-insecure-skip-verify` disable certificate verification (not recommended)
+- `-auto` auto-discover active local ports when `-port` is closed (default `true`)

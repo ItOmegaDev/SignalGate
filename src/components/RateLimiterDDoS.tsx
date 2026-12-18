@@ -46,7 +46,7 @@ export const RateLimiterDDoS: React.FC<RateLimiterDDoSProps> = ({
       algoTitle: 'Алгоритм обмеження частоти запитів:',
       tokenBucket: 'Token Bucket (Рекомендовано)',
       leakyBucket: 'Leaky Bucket',
-      bucketVisual: 'Візуалізація Ємності Бакета (In-Memory / Redis):',
+      bucketVisual: 'Візуалізація Ємності Бакета (In-Memory):',
       currentTokens: 'Поточна кількість токенів:',
       capacityLabel: 'Burst Capacity (Макс. місткість бакета):',
       refillLabel: 'Refill Rate (Швидкість поповнення, токенів/сек):',
@@ -74,7 +74,7 @@ export const RateLimiterDDoS: React.FC<RateLimiterDDoSProps> = ({
       algoTitle: 'Rate Limiting Algorithm:',
       tokenBucket: 'Token Bucket (Recommended)',
       leakyBucket: 'Leaky Bucket',
-      bucketVisual: 'Bucket Capacity State (In-Memory / Redis):',
+      bucketVisual: 'Bucket Capacity State (In-Memory):',
       currentTokens: 'Current Available Tokens:',
       capacityLabel: 'Burst Capacity (Max bucket size):',
       refillLabel: 'Refill Rate (Tokens replenished per sec):',
@@ -122,21 +122,21 @@ export const RateLimiterDDoS: React.FC<RateLimiterDDoSProps> = ({
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[var(--paper-2)]/80 border border-[var(--line)] p-5 rounded-xl">
+ <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[var(--paper-2)]/80 border border-[var(--line)] p-5">
         <div>
           <div className="flex items-center gap-2">
-            <span className="p-1.5 rounded-lg bg-[var(--accent)]/10 border border-[var(--accent)] text-[var(--accent)]">
+ <span className="p-1.5 bg-[var(--accent)]/10 border border-[var(--accent)] text-[var(--accent)]">
               <ShieldCheck className="w-5 h-5" />
             </span>
-            <h1 className="text-xl font-bold text-white tracking-tight font-mono">{t.title}</h1>
+            <h1 className="text-xl font-bold text-[var(--text)] tracking-tight font-mono">{t.title}</h1>
           </div>
           <p className="text-sm text-[var(--muted)] mt-1">{t.subtitle}</p>
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="text-xs font-mono px-2.5 py-1 rounded bg-[var(--accent-soft)]/70 border border-[var(--accent)] text-[var(--accent)] flex items-center gap-1.5">
+ <span className="text-xs font-mono px-2.5 py-1 bg-[var(--accent-soft)]/70 border border-[var(--accent)] text-[var(--accent)] flex items-center gap-1.5">
             <CheckCircle2 className="w-3.5 h-3.5 text-[var(--accent)]" />
-            <span>Redis State Synced</span>
+            <span>In-Memory State</span>
           </span>
         </div>
       </div>
@@ -144,17 +144,17 @@ export const RateLimiterDDoS: React.FC<RateLimiterDDoSProps> = ({
       {/* Main Grid: Visual Bucket on Left, Controls on Right */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Visual Token Bucket Container */}
-        <div className="lg:col-span-5 bg-[var(--paper)] border border-[var(--line)] rounded-xl p-5 flex flex-col justify-between shadow-lg">
+ <div className="lg:col-span-5 bg-[var(--paper)] border border-[var(--line)] p-5 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between mb-3">
-              <span className="text-xs font-bold text-white font-mono">{t.bucketVisual}</span>
+              <span className="text-xs font-bold text-[var(--text)] font-mono">{t.bucketVisual}</span>
               <span className="text-xs font-mono text-[var(--accent)] font-bold">
                 {Math.floor(config.currentTokens)} / {config.capacity} Tokens
               </span>
             </div>
 
             {/* The Bucket representation */}
-            <div className="relative w-full h-56 bg-[var(--paper-2)] border-2 border-[var(--line)] rounded-b-2xl rounded-t-lg overflow-hidden flex flex-col justify-end p-2 shadow-inner">
+ <div className="relative w-full h-56 bg-[var(--paper-2)] border-2 border-[var(--line)] overflow-hidden flex flex-col justify-end p-2">
               {/* Background measurement marks */}
               <div className="absolute inset-0 flex flex-col justify-between p-3 pointer-events-none opacity-20 font-mono text-[10px] text-[var(--muted)]">
                 <div className="border-b border-[var(--line-strong)]">MAX BURST ({config.capacity})</div>
@@ -166,30 +166,30 @@ export const RateLimiterDDoS: React.FC<RateLimiterDDoSProps> = ({
 
               {/* Water / Token level */}
               <div
-                className={`w-full rounded-b-xl transition-all duration-300 relative ${
+ className={`w-full transition-colors duration-300 relative ${
                   tokenPercent < 20
-                    ? ' from-rose-600/80 to-rose-400/80'
+                    ? ' bg-[var(--bad)]'
                     : tokenPercent < 50
-                    ? ' from-amber-600/80 to-amber-400/80'
-                    : ' from-emerald-600/80 to-emerald-400/80'
+                    ? ' bg-[var(--warn)]'
+                    : ' bg-[var(--ok)]'
                 }`}
                 style={{ height: `${tokenPercent}%` }}
               >
                 {/* Surface wave */}
-                <div className="absolute top-0 left-0 right-0 h-1 bg-white/40 "></div>
+                <div className="absolute top-0 left-0 right-0 h-1 bg-[var(--surface)]/40"></div>
               </div>
             </div>
 
             <div className="flex items-center justify-between text-xs font-mono text-[var(--muted)] mt-3 pt-2 border-t border-[var(--line)]">
               <div className="flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-[var(--accent)] "></span>
+ <span className="w-2 h-2 rounded-full bg-[var(--accent)]"></span>
                 <span>Refill: +{config.refillRate} tokens/s</span>
               </div>
               <div>
                 Status:{' '}
                 <span
                   className={`font-bold ${
-                    tokenPercent < 15 ? 'text-rose-400' : 'text-[var(--accent)]'
+                    tokenPercent < 15 ? 'text-[var(--bad)]' : 'text-[var(--accent)]'
                   }`}
                 >
                   {tokenPercent < 15 ? 'THROTTLING (429)' : 'NOMINAL (200 OK)'}
@@ -204,20 +204,20 @@ export const RateLimiterDDoS: React.FC<RateLimiterDDoSProps> = ({
             <div className="grid grid-cols-2 gap-2">
               <button
                 onClick={() => onUpdateConfig({ algorithm: 'token_bucket' })}
-                className={`py-2 px-3 rounded-lg border text-xs font-mono font-medium transition-colors ${
+ className={`py-2 px-3 border text-xs font-mono font-medium transition-colors ${
                   config.algorithm === 'token_bucket'
-                    ? 'bg-[var(--accent)] text-white border-emerald-500 shadow-md'
-                    : 'bg-[var(--paper-2)] border-[var(--line)] text-[var(--muted)] hover:text-white'
+                    ? 'bg-[var(--signal)] text-[var(--signal-ink)] border-[var(--ok)] '
+                    : 'bg-[var(--paper-2)] border-[var(--line)] text-[var(--muted)] hover:text-[var(--text)]'
                 }`}
               >
                 {t.tokenBucket}
               </button>
               <button
                 onClick={() => onUpdateConfig({ algorithm: 'leaky_bucket' })}
-                className={`py-2 px-3 rounded-lg border text-xs font-mono font-medium transition-colors ${
+ className={`py-2 px-3 border text-xs font-mono font-medium transition-colors ${
                   config.algorithm === 'leaky_bucket'
-                    ? 'bg-[var(--accent)] text-white border-emerald-500 shadow-md'
-                    : 'bg-[var(--paper-2)] border-[var(--line)] text-[var(--muted)] hover:text-white'
+                    ? 'bg-[var(--signal)] text-[var(--signal-ink)] border-[var(--ok)] '
+                    : 'bg-[var(--paper-2)] border-[var(--line)] text-[var(--muted)] hover:text-[var(--text)]'
                 }`}
               >
                 {t.leakyBucket}
@@ -229,11 +229,11 @@ export const RateLimiterDDoS: React.FC<RateLimiterDDoSProps> = ({
         {/* Configuration Sliders & Toggles on Right */}
         <div className="lg:col-span-7 space-y-4">
           {/* Sliders Box */}
-          <div className="bg-[var(--paper-2)]/90 border border-[var(--line)] rounded-xl p-5 space-y-4 font-mono text-xs">
+ <div className="bg-[var(--paper-2)]/90 border border-[var(--line)] p-5 space-y-4 font-mono text-xs">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Sliders className="w-4 h-4 text-[var(--accent)]" />
-                <span className="font-bold text-white text-sm">Dynamic Parameters</span>
+                <span className="font-bold text-[var(--text)] text-sm">Dynamic Parameters</span>
               </div>
               <span className="text-[11px] text-[var(--muted)]">Hot-reloaded without service restart</span>
             </div>
@@ -251,7 +251,7 @@ export const RateLimiterDDoS: React.FC<RateLimiterDDoSProps> = ({
                 step="5"
                 value={config.capacity}
                 onChange={(e) => onUpdateConfig({ capacity: Number(e.target.value) })}
-                className="w-full accent-emerald-500 cursor-pointer"
+                className="w-full accent-[var(--ok)] cursor-pointer"
               />
             </div>
 
@@ -268,7 +268,7 @@ export const RateLimiterDDoS: React.FC<RateLimiterDDoSProps> = ({
                 step="5"
                 value={config.refillRate}
                 onChange={(e) => onUpdateConfig({ refillRate: Number(e.target.value) })}
-                className="w-full accent-emerald-500 cursor-pointer"
+                className="w-full accent-[var(--ok)] cursor-pointer"
               />
             </div>
 
@@ -285,7 +285,7 @@ export const RateLimiterDDoS: React.FC<RateLimiterDDoSProps> = ({
                 step="25"
                 value={config.anomalyThresholdRps}
                 onChange={(e) => onUpdateConfig({ anomalyThresholdRps: Number(e.target.value) })}
-                className="w-full accent-amber-500 cursor-pointer"
+                className="w-full accent-[var(--warn)] cursor-pointer"
               />
             </div>
 
@@ -296,7 +296,7 @@ export const RateLimiterDDoS: React.FC<RateLimiterDDoSProps> = ({
                   type="checkbox"
                   checked={config.enableL7FloodShield}
                   onChange={(e) => onUpdateConfig({ enableL7FloodShield: e.target.checked })}
-                  className="rounded accent-emerald-500"
+ className="accent-[var(--ok)]"
                 />
                 <span>{t.l7Shield}</span>
               </label>
@@ -306,7 +306,7 @@ export const RateLimiterDDoS: React.FC<RateLimiterDDoSProps> = ({
                   type="checkbox"
                   checked={config.enableSynFloodShield}
                   onChange={(e) => onUpdateConfig({ enableSynFloodShield: e.target.checked })}
-                  className="rounded accent-emerald-500"
+ className="accent-[var(--ok)]"
                 />
                 <span>{t.synShield}</span>
               </label>
@@ -314,35 +314,35 @@ export const RateLimiterDDoS: React.FC<RateLimiterDDoSProps> = ({
           </div>
 
           {/* Interactive Attack Simulator Control */}
-          <div className="bg-[var(--paper-2)]/90 border border-[var(--line)] rounded-xl p-5 font-mono text-xs">
+ <div className="bg-[var(--paper-2)]/90 border border-[var(--line)] p-5 font-mono text-xs">
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2">
-                <Flame className="w-4 h-4 text-rose-400" />
-                <span className="font-bold text-white text-sm">{t.generatorTitle}</span>
+                <Flame className="w-4 h-4 text-[var(--bad)]" />
+                <span className="font-bold text-[var(--text)] text-sm">{t.generatorTitle}</span>
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
               <button
                 onClick={onSendProbe}
-                className="py-2.5 px-3 rounded-lg bg-[var(--paper-2)] hover:bg-[var(--line)] text-[var(--ink)] transition-colors"
+ className="py-2.5 px-3 bg-[var(--paper-2)] hover:bg-[var(--line)] text-[var(--ink)] transition-colors"
               >
                 {t.probeBtn}
               </button>
 
               <button
                 onClick={() => onTriggerBurst(100)}
-                className="py-2.5 px-3 rounded-lg bg-[var(--warn)]/20 hover:bg-[var(--warn)]/20 border border-[var(--warn)] text-[var(--warn)] transition-colors"
+ className="py-2.5 px-3 bg-[var(--warn)]/20 hover:bg-[var(--warn)]/20 border border-[var(--warn)] text-[var(--warn)] transition-colors"
               >
                 {t.burstBtn}
               </button>
 
               <button
                 onClick={onToggleAttack}
-                className={`py-2.5 px-3 rounded-lg font-bold transition-all ${
+ className={`py-2.5 px-3 font-bold transition-colors ${
                   isAttackActive
-                    ? 'bg-rose-600 text-white  shadow-lg shadow-rose-900/50'
-                    : 'bg-rose-950/60 hover:bg-rose-900/60 border border-rose-500/40 text-rose-300'
+                    ? 'bg-[var(--bad)] text-[var(--bg)] '
+                    : 'bg-[var(--bad)]/10 hover:bg-[var(--bad)]/10 border border-[var(--bad)]/40 text-[var(--bad)]'
                 }`}
               >
                 {isAttackActive ? t.stopFloodBtn : t.startFloodBtn}
@@ -350,8 +350,8 @@ export const RateLimiterDDoS: React.FC<RateLimiterDDoSProps> = ({
             </div>
 
             {isAttackActive && (
-              <div className="mt-3 py-2 px-3 rounded bg-rose-950/80 border border-rose-500/50 text-rose-300 text-[11px] flex items-center gap-2 animate-fadeIn">
-                <AlertTriangle className="w-4 h-4 text-rose-400 flex-shrink-0 animate-bounce" />
+ <div className="mt-3 py-2 px-3 bg-[var(--bad)]/10 border border-[var(--bad)] text-[var(--bad)] text-[11px] flex items-center gap-2 animate-fadeIn">
+                <AlertTriangle className="w-4 h-4 text-[var(--bad)] flex-shrink-0 animate-bounce" />
                 <span>
                   High-volume Layer 7 flood incoming! Token bucket drained, 429 Too Many Requests shedding load, botnet IPs auto-quarantined.
                 </span>
@@ -362,11 +362,11 @@ export const RateLimiterDDoS: React.FC<RateLimiterDDoSProps> = ({
       </div>
 
       {/* Jailed IPs Table */}
-      <div className="bg-[var(--paper)] border border-[var(--line)] rounded-xl p-5">
+ <div className="bg-[var(--paper)] border border-[var(--line)] p-5">
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2">
-            <Lock className="w-4 h-4 text-rose-400" />
-            <h3 className="font-bold text-white font-mono text-sm">{t.jailedIpsTitle}</h3>
+            <Lock className="w-4 h-4 text-[var(--bad)]" />
+            <h3 className="font-bold text-[var(--text)] font-mono text-sm">{t.jailedIpsTitle}</h3>
           </div>
           <span className="text-xs font-mono text-[var(--muted)]">
             Auto-purged when timer expires
@@ -383,7 +383,7 @@ export const RateLimiterDDoS: React.FC<RateLimiterDDoSProps> = ({
                 <th className="py-2 px-3 text-right">Action</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-zinc-850">
+            <tbody className="divide-y text-[var(--muted)]">
               {config.blockedIpRecords.length === 0 ? (
                 <tr>
                   <td colSpan={4} className="py-4 text-center text-[var(--muted)]">
@@ -395,13 +395,13 @@ export const RateLimiterDDoS: React.FC<RateLimiterDDoSProps> = ({
                   const remainingSec = Math.max(0, Math.round((rec.blockedUntil - Date.now()) / 1000));
                   return (
                     <tr key={rec.ip} className="hover:bg-[var(--paper-2)]/50">
-                      <td className="py-2.5 px-3 text-rose-400 font-bold">{rec.ip}</td>
+                      <td className="py-2.5 px-3 text-[var(--bad)] font-bold">{rec.ip}</td>
                       <td className="py-2.5 px-3 text-[var(--ink-2)]">{rec.reason}</td>
                       <td className="py-2.5 px-3 text-[var(--warn)] font-semibold">{remainingSec}s</td>
                       <td className="py-2.5 px-3 text-right">
                         <button
                           onClick={() => handleUnban(rec.ip)}
-                          className="px-2 py-1 rounded bg-[var(--paper-2)] hover:bg-[var(--line)] text-[var(--ink)] text-[11px] transition-colors"
+ className="px-2 py-1 bg-[var(--paper-2)] hover:bg-[var(--line)] text-[var(--ink)] text-[11px] transition-colors"
                         >
                           {t.unbanBtn}
                         </button>
@@ -416,13 +416,13 @@ export const RateLimiterDDoS: React.FC<RateLimiterDDoSProps> = ({
       </div>
 
       {/* Whitelist Manager */}
-      <div className="bg-[var(--paper-2)]/80 border border-[var(--line)] rounded-xl p-5 font-mono text-xs">
-        <h3 className="font-bold text-white text-sm mb-2">{t.whitelistTitle}</h3>
+ <div className="bg-[var(--paper-2)]/80 border border-[var(--line)] p-5 font-mono text-xs">
+        <h3 className="font-bold text-[var(--text)] text-sm mb-2">{t.whitelistTitle}</h3>
         <div className="flex flex-wrap gap-2 mb-3">
           {config.whitelistedIps.map((ip) => (
             <span
               key={ip}
-              className="px-2.5 py-1 rounded bg-[var(--paper)] border border-zinc-750 text-[var(--accent)] flex items-center gap-1.5"
+ className="px-2.5 py-1 bg-[var(--paper)] border border-[var(--line-strong)] text-[var(--accent)] flex items-center gap-1.5"
             >
               <CheckCircle2 className="w-3 h-3 text-[var(--accent)]" />
               <span>{ip}</span>
@@ -436,11 +436,11 @@ export const RateLimiterDDoS: React.FC<RateLimiterDDoSProps> = ({
             value={newWhitelistedIp}
             onChange={(e) => setNewWhitelistedIp(e.target.value)}
             placeholder="e.g. 192.168.1.0/24 or 10.0.0.1"
-            className="flex-1 bg-[var(--paper)] border border-[var(--line)] rounded px-3 py-1.5 text-white focus:outline-none focus:border-emerald-500"
+ className="flex-1 bg-[var(--paper)] border border-[var(--line)] px-3 py-1.5 text-[var(--text)] focus:outline-none focus:border-[var(--ok)]"
           />
           <button
             type="submit"
-            className="px-3 py-1.5 rounded bg-[var(--accent)] hover:bg-[var(--accent)] text-white font-bold transition-colors"
+ className="px-3 py-1.5 bg-[var(--signal)] hover:brightness-110 text-[var(--signal-ink)] font-bold transition-colors"
           >
             {t.addBtn}
           </button>

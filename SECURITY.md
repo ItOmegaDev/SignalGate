@@ -13,7 +13,7 @@ Include:
 
 ## Threat model
 
-EdgeProxy has three trust zones:
+OmegaProxy has three trust zones:
 
 | Zone | Components | Trust |
 | --- | --- | --- |
@@ -30,32 +30,33 @@ Data at rest lives in Firestore and is accessed only through the Firebase Admin 
 - **Constant-time comparisons** for API keys, IPC secrets and tunnel token hashes.
 - **Firestore rules** deny all direct client reads/writes.
 - **Internal IPC isolation:** separate listener, shared secret, method checks, body limits, no public route.
-- **Admin API:** bearer key for remote access, loopback + CSRF header in local mode, origin validation.
+- **Admin API:** named bearer keys with admin/viewer roles (`EDGEPROXY_API_KEYS`) or legacy admin key (`EDGEPROXY_API_KEY`), optional RFC 6238 TOTP MFA (`EDGEPROXY_TOTP_SECRET`), read-only viewer enforcement, loopback + CSRF header in local mode, origin validation. Invalid non-empty key lists fail closed at startup.
 - **Input validation:** subdomains, ports, protocols, IPs, paths, query shape, document collections.
 - **Output hygiene:** credentials redacted from users/collections; generic error messages.
 - **Limits:** 1 MB JSON bodies, 64 KB tunnel frames, 10 s handshake deadline.
-- **Transport hardening:** TLS 1.2 minimum, SNI certificate manager, security headers/CSP in production, HSTS in production.
+- **Transport hardening:** TLS 1.2 minimum, SNI certificate manager, security headers/CSP in production, HSTS in production. Tunnel wire is TLS by default on both gateway and agent (fail-closed; mTLS via `-tunnel-ca`).
 - **Control-plane hardening:** per-IP sliding-window rate limit (300 req/min), auth-failure lockout (10 failures / 5 min -> 15 min), request correlation id, generic errors, no stack-trace leaks.
-- **Supply chain:** committed lockfiles, pinned Go module set, CI secret scanning and tests.
+- **Supply chain:** committed lockfiles, pinned Go module set, container base images pinned by digest, CI secret scanning, tests and a control-plane DAST job (OWASP ZAP).
 
 ## Deployment checklist
 
-- [ ] `EDGEPROXY_API_KEY` is at least 32 random bytes (`openssl rand -hex 32`).
+- [ ] `EDGEPROXY_API_KEYS` entries (or legacy `EDGEPROXY_API_KEY`) use at least 32 random bytes; viewers only where read-only access is intended.
 - [ ] `EDGEPROXY_INTERNAL_SECRET` is independent from the API key and at least 32 random bytes.
 - [ ] The dashboard is not published on `0.0.0.0`; use loopback + SSH tunnel or an authenticated reverse proxy.
 - [ ] Firestore rules are deployed from this repository and still deny all client access.
 - [ ] Service-account JSON is mounted as a secret, never committed or baked into an image.
-- [ ] The tunnel port `:4242` is restricted to trusted networks or protected by WireGuard/mTLS.
-- [ ] TLS certificates are replaced with publicly trusted ones if browsers must connect without warnings.
+- [ ] `EDGEPROXY_TOTP_SECRET` is set for remote access, and codes are delivered out of band.
+- [ ] The tunnel port `:4242` is restricted to trusted networks or protected by WireGuard/mTLS (`-tunnel-tls=true` is the default; keep it on).
+- [ ] TLS certificates are replaced with publicly trusted ones if browsers must connect without warnings (build with `-tags acme` and run with `-acme`).
 - [ ] `gitleaks dir . --redact --no-banner` is clean before release.
 - [ ] Logs do not contain `Authorization` headers, tokens or full service-account data.
 
 ## Known limitations
 
-- The gateway issues **self-signed** certificates and has no public ACME client.
-- The tunnel protocol is plain TCP by default; TLS (and optional mTLS) can be enabled with `-tunnel-tls`. When TLS is off, the token authenticates but does not encrypt.
-- There is a single admin credential; no multi-user login, MFA or per-tenant authorization.
-- No DAST/fuzzing or external audit has been performed yet.
+- The default gateway build issues **self-signed** certificates. Public ACME (Let's Encrypt) is available only when built with `-tags acme` and started with `-acme -acme-domains ...`.
+- The tunnel wire is TLS by default with a self-signed gateway certificate; agents must pass `-tunnel-ca` to verify it. `-tunnel-tls=false` exists only for local debugging and must not be used in production.
+- Authorization is admin/viewer only; there is no per-tenant RBAC and TOTP is a single shared secret across keys.
+- DAST covers the control plane and fuzzing is local only; no external audit has been performed yet.
 
 ## Incident response
 

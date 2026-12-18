@@ -22,7 +22,7 @@ func main() {
 	tokenFile := flag.String("token-file", "", "Path to file containing the agent token")
 	domain := flag.String("domain", "omegaproxy.mesh", "Base domain shown in the public URL")
 	autoDiscover := flag.Bool("auto", true, "Auto-discover active listening ports if port is closed")
-	tunnelTLS := flag.Bool("tunnel-tls", false, "Use TLS for the tunnel connection to the gateway")
+	tunnelTLS := flag.Bool("tunnel-tls", true, "Use TLS for the tunnel connection to the gateway (disable only for local debugging)")
 	tunnelCA := flag.String("tunnel-ca", "", "CA bundle to verify the gateway tunnel certificate")
 	tunnelServerName := flag.String("tunnel-server-name", "", "Override TLS server name for the tunnel connection")
 	insecureSkipVerify := flag.Bool("insecure-skip-verify", false, "Skip TLS verification (NOT recommended)")

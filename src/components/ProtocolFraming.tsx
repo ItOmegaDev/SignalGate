@@ -175,58 +175,58 @@ export const ProtocolFraming: React.FC<ProtocolFramingProps> = ({ language }) =>
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="bg-[var(--paper-2)]/80 border border-[var(--line)] rounded-xl p-5 shadow-lg">
+ <div className="bg-[var(--paper-2)]/80 border border-[var(--line)] p-5">
         <div className="flex items-center gap-2.5">
-          <span className="p-2 rounded-lg bg-[var(--accent)]/10 border border-[var(--accent)] text-[var(--accent)]">
+ <span className="p-2 bg-[var(--accent)]/10 border border-[var(--accent)] text-[var(--accent)]">
             <Binary className="w-5 h-5" />
           </span>
           <div>
-            <h1 className="text-xl font-bold text-white font-mono">{t.title}</h1>
+            <h1 className="text-xl font-bold text-[var(--text)] font-mono">{t.title}</h1>
             <p className="text-sm text-[var(--muted)] mt-0.5">{t.subtitle}</p>
           </div>
         </div>
       </div>
 
       {/* Frame Structure Visual Diagram */}
-      <div className="bg-[var(--paper-2)]/90 border border-[var(--line)] rounded-xl p-5 shadow-sm">
-        <h2 className="text-sm font-bold text-white font-mono flex items-center gap-2 mb-3">
+ <div className="bg-[var(--paper-2)]/90 border border-[var(--line)] p-5">
+        <h2 className="text-sm font-bold text-[var(--text)] font-mono flex items-center gap-2 mb-3">
           <Layers className="w-4 h-4 text-[var(--accent)]" />
           <span>{t.frameStructureTitle}</span>
         </h2>
 
         {/* Binary Frame Header Layout */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-4 font-mono">
-          <div className="bg-[var(--accent-soft)]/40 border border-[var(--accent)] rounded-lg p-3 text-center">
+ <div className="bg-[var(--accent-soft)]/40 border border-[var(--accent)] p-3 text-center">
             <div className="text-[10px] text-[var(--accent)] uppercase tracking-wider font-semibold">Stream ID</div>
-            <div className="text-sm font-bold text-white mt-1">4 Bytes (u32)</div>
+            <div className="text-sm font-bold text-[var(--text)] mt-1">4 Bytes (u32)</div>
             <div className="text-[11px] text-[var(--muted)] mt-1">Offsets 0..3 (Big-Endian)</div>
           </div>
-          <div className="bg-sky-950/40 border border-sky-500/50 rounded-lg p-3 text-center">
-            <div className="text-[10px] text-sky-400 uppercase tracking-wider font-semibold">Frame Type</div>
-            <div className="text-sm font-bold text-white mt-1">1 Byte (u8)</div>
+ <div className="bg-[var(--signal)]/40 border border-[var(--signal)]/50 p-3 text-center">
+            <div className="text-[10px] text-[var(--signal)] uppercase tracking-wider font-semibold">Frame Type</div>
+            <div className="text-sm font-bold text-[var(--text)] mt-1">1 Byte (u8)</div>
             <div className="text-[11px] text-[var(--muted)] mt-1">Offset 4 (0x01..0x04)</div>
           </div>
-          <div className="bg-[var(--accent)]/20 border border-purple-500/50 rounded-lg p-3 text-center">
+ <div className="bg-[var(--accent)]/20 border border-[var(--signal)]/50 p-3 text-center">
             <div className="text-[10px] text-[var(--accent)] uppercase tracking-wider font-semibold">Payload Length</div>
-            <div className="text-sm font-bold text-white mt-1">4 Bytes (u32)</div>
+            <div className="text-sm font-bold text-[var(--text)] mt-1">4 Bytes (u32)</div>
             <div className="text-[11px] text-[var(--muted)] mt-1">Offsets 5..8 (N Bytes)</div>
           </div>
-          <div className="bg-[var(--warn)]/20 border border-[var(--warn)] rounded-lg p-3 text-center">
+ <div className="bg-[var(--warn)]/20 border border-[var(--warn)] p-3 text-center">
             <div className="text-[10px] text-[var(--warn)] uppercase tracking-wider font-semibold">Payload Data</div>
-            <div className="text-sm font-bold text-white mt-1">N Bytes (Raw)</div>
+            <div className="text-sm font-bold text-[var(--text)] mt-1">N Bytes (Raw)</div>
             <div className="text-[11px] text-[var(--muted)] mt-1">Offsets 9..(9 + N)</div>
           </div>
         </div>
 
         {/* Fields breakdown table */}
-        <div className="divide-y divide-zinc-800 border border-[var(--line)]/80 rounded-lg overflow-hidden font-mono text-xs">
+ <div className="divide-y text-[var(--muted)] border border-[var(--line)]/80 overflow-hidden font-mono text-xs">
           {t.frameFields.map((field, idx) => (
             <div key={idx} className="flex flex-col sm:flex-row sm:items-center justify-between p-2.5 bg-[var(--paper)]/50 hover:bg-[var(--paper-2)]/40 transition-colors">
               <div className="flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-[var(--accent)]"></span>
-                <span className="font-bold text-white">{field.field}</span>
+ <span className="w-2 h-2 rounded-full bg-[var(--accent)]"></span>
+                <span className="font-bold text-[var(--text)]">{field.field}</span>
                 <span className="text-[var(--muted)]">•</span>
-                <span className="text-[var(--accent)] bg-[var(--accent-soft)]/60 px-1.5 py-0.5 rounded text-[11px] border border-[var(--accent)]">
+ <span className="text-[var(--accent)] bg-[var(--accent-soft)]/60 px-1.5 py-0.5 text-[11px] border border-[var(--accent)]">
                   {field.size}
                 </span>
               </div>
@@ -239,8 +239,8 @@ export const ProtocolFraming: React.FC<ProtocolFramingProps> = ({ language }) =>
       {/* Frame Types Specs & Interactive Playground */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Left: Frame Types Table */}
-        <div className="lg:col-span-5 bg-[var(--paper-2)]/90 border border-[var(--line)] rounded-xl p-5 shadow-sm space-y-3">
-          <h3 className="text-sm font-bold text-white font-mono flex items-center gap-2 mb-3">
+ <div className="lg:col-span-5 bg-[var(--paper-2)]/90 border border-[var(--line)] p-5 space-y-3">
+          <h3 className="text-sm font-bold text-[var(--text)] font-mono flex items-center gap-2 mb-3">
             <Cpu className="w-4 h-4 text-[var(--accent)]" />
             <span>{t.typesTitle}</span>
           </h3>
@@ -250,18 +250,18 @@ export const ProtocolFraming: React.FC<ProtocolFramingProps> = ({ language }) =>
               <div
                 key={item.code}
                 onClick={() => setCustomType(item.type)}
-                className={`p-3 rounded-lg border cursor-pointer transition-all ${
+ className={`p-3 border cursor-pointer transition-colors ${
                   customType === item.type
-                    ? 'bg-[var(--paper-2)] border-emerald-500 '
+                    ? 'bg-[var(--paper-2)] border-[var(--ok)] '
                     : 'bg-[var(--paper)]/70 border-[var(--line)] hover:border-[var(--line)]'
                 }`}
               >
                 <div className="flex items-center justify-between font-mono">
                   <div className="flex items-center gap-2">
-                    <span className="px-1.5 py-0.5 rounded bg-[var(--paper-2)] text-[var(--accent)] text-xs font-bold border border-[var(--line)]">
+ <span className="px-1.5 py-0.5 bg-[var(--paper-2)] text-[var(--accent)] text-xs font-bold border border-[var(--line)]">
                       {item.code}
                     </span>
-                    <span className="font-bold text-white text-xs">{item.name}</span>
+                    <span className="font-bold text-[var(--text)] text-xs">{item.name}</span>
                   </div>
                   <span className="text-[10px] uppercase font-mono text-[var(--muted)]">{item.type}</span>
                 </div>
@@ -274,8 +274,8 @@ export const ProtocolFraming: React.FC<ProtocolFramingProps> = ({ language }) =>
         </div>
 
         {/* Right: Interactive Frame Builder & Hex Inspector */}
-        <div className="lg:col-span-7 bg-[var(--paper-2)]/90 border border-[var(--line)] rounded-xl p-5 shadow-sm space-y-4">
-          <h3 className="text-sm font-bold text-white font-mono flex items-center gap-2">
+ <div className="lg:col-span-7 bg-[var(--paper-2)]/90 border border-[var(--line)] p-5 space-y-4">
+          <h3 className="text-sm font-bold text-[var(--text)] font-mono flex items-center gap-2">
             <Terminal className="w-4 h-4 text-[var(--accent)]" />
             <span>{t.playgroundTitle}</span>
           </h3>
@@ -290,7 +290,7 @@ export const ProtocolFraming: React.FC<ProtocolFramingProps> = ({ language }) =>
                   max="4294967295"
                   value={customStreamId}
                   onChange={(e) => setCustomStreamId(parseInt(e.target.value) || 0)}
-                  className="w-full bg-[var(--paper)] border border-[var(--line)] rounded px-2.5 py-1.5 text-white focus:border-emerald-500 outline-none"
+ className="w-full bg-[var(--paper)] border border-[var(--line)] px-2.5 py-1.5 text-[var(--text)] focus:border-[var(--ok)] outline-none"
                 />
               </div>
 
@@ -299,7 +299,7 @@ export const ProtocolFraming: React.FC<ProtocolFramingProps> = ({ language }) =>
                 <select
                   value={customType}
                   onChange={(e) => setCustomType(e.target.value as BinaryFrameType)}
-                  className="w-full bg-[var(--paper)] border border-[var(--line)] rounded px-2.5 py-1.5 text-white focus:border-emerald-500 outline-none"
+ className="w-full bg-[var(--paper)] border border-[var(--line)] px-2.5 py-1.5 text-[var(--text)] focus:border-[var(--ok)] outline-none"
                 >
                   <option value="SYN">0x01 (SYN / Open)</option>
                   <option value="DATA">0x02 (DATA)</option>
@@ -315,14 +315,14 @@ export const ProtocolFraming: React.FC<ProtocolFramingProps> = ({ language }) =>
                 rows={3}
                 value={customPayload}
                 onChange={(e) => setCustomPayload(e.target.value)}
-                className="w-full bg-[var(--paper)] border border-[var(--line)] rounded px-2.5 py-1.5 text-[var(--accent)] font-mono text-xs focus:border-emerald-500 outline-none"
+ className="w-full bg-[var(--paper)] border border-[var(--line)] px-2.5 py-1.5 text-[var(--accent)] font-mono text-xs focus:border-[var(--ok)] outline-none"
                 placeholder="HTTP/1.1 payload, JSON, or raw body..."
               />
             </div>
 
             <button
               type="submit"
-              className="w-full py-2 rounded bg-[var(--accent)] hover:bg-[var(--accent)] text-white font-bold flex items-center justify-center gap-1.5 transition-colors"
+ className="w-full py-2 bg-[var(--signal)] hover:brightness-110 text-[var(--signal-ink)] font-bold flex items-center justify-center gap-1.5 transition-colors"
             >
               <Send className="w-3.5 h-3.5" />
               <span>{t.encodeBtn}</span>
@@ -331,12 +331,12 @@ export const ProtocolFraming: React.FC<ProtocolFramingProps> = ({ language }) =>
 
           {/* Selected Frame Detailed Hex Dump */}
           {selectedFrame && (
-            <div className="bg-[var(--paper)] border border-[var(--line)] rounded-lg p-3 space-y-2 mt-4 font-mono">
+ <div className="bg-[var(--paper)] border border-[var(--line)] p-3 space-y-2 mt-4 font-mono">
               <div className="flex items-center justify-between text-xs">
                 <span className="text-[var(--muted)]">{t.hexRepresentation}</span>
                 <button
                   onClick={copyHexDump}
-                  className="text-[var(--muted)] hover:text-white flex items-center gap-1 text-[11px]"
+                  className="text-[var(--muted)] hover:text-[var(--text)] flex items-center gap-1 text-[11px]"
                 >
                   {copiedHex ? <Check className="w-3 h-3 text-[var(--accent)]" /> : <Copy className="w-3 h-3" />}
                   <span>{copiedHex ? t.copied : t.copyHex}</span>
@@ -344,14 +344,14 @@ export const ProtocolFraming: React.FC<ProtocolFramingProps> = ({ language }) =>
               </div>
 
               {/* Hex Dump Formatted Display */}
-              <div className="p-2.5 bg-[var(--paper-2)]/90 rounded border border-[var(--line)] text-xs overflow-x-auto text-[var(--accent)] font-mono select-all">
+ <div className="p-2.5 bg-[var(--paper-2)]/90 border border-[var(--line)] text-xs overflow-x-auto text-[var(--accent)] font-mono select-all">
                 {selectedFrame.hexDump}
               </div>
 
               <div className="grid grid-cols-3 gap-2 text-[11px] pt-1 text-[var(--muted)]">
-                <div>Stream: <span className="text-white font-bold">#{selectedFrame.streamId}</span></div>
+                <div>Stream: <span className="text-[var(--text)] font-bold">#{selectedFrame.streamId}</span></div>
                 <div>Type: <span className="text-[var(--accent)] font-bold">{selectedFrame.frameType} (0x0{selectedFrame.frameTypeCode})</span></div>
-                <div>Length: <span className="text-white font-bold">{selectedFrame.payloadLength} bytes</span></div>
+                <div>Length: <span className="text-[var(--text)] font-bold">{selectedFrame.payloadLength} bytes</span></div>
               </div>
             </div>
           )}
@@ -359,10 +359,10 @@ export const ProtocolFraming: React.FC<ProtocolFramingProps> = ({ language }) =>
       </div>
 
       {/* Stream Multiplexing Visualizer (Single Socket = N Streams) */}
-      <div className="bg-[var(--paper-2)]/90 border border-[var(--line)] rounded-xl p-5 shadow-sm space-y-4">
+ <div className="bg-[var(--paper-2)]/90 border border-[var(--line)] p-5 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[var(--line)] pb-3">
           <div>
-            <h3 className="text-sm font-bold text-white font-mono flex items-center gap-2">
+            <h3 className="text-sm font-bold text-[var(--text)] font-mono flex items-center gap-2">
               <Zap className="w-4 h-4 text-[var(--accent)]" />
               <span>{t.muxSimTitle}</span>
             </h3>
@@ -370,7 +370,7 @@ export const ProtocolFraming: React.FC<ProtocolFramingProps> = ({ language }) =>
           </div>
           <button
             onClick={() => setFrames([])}
-            className="flex items-center gap-1 text-xs text-[var(--muted)] hover:text-[var(--ink)] px-2.5 py-1 rounded bg-[var(--paper-2)]"
+ className="flex items-center gap-1 text-xs text-[var(--muted)] hover:text-[var(--ink)] px-2.5 py-1 bg-[var(--paper-2)]"
           >
             <RefreshCw className="w-3 h-3" />
             <span>{t.resetBtn}</span>
@@ -388,27 +388,27 @@ export const ProtocolFraming: React.FC<ProtocolFramingProps> = ({ language }) =>
               const isSelected = selectedFrame?.id === frame.id;
             const typeColor = 
               frame.frameType === 'SYN' ? 'text-[var(--accent)] bg-[var(--accent-soft)]/60 border-[var(--accent)]' :
-              frame.frameType === 'DATA' ? 'text-sky-400 bg-sky-950/60 border-sky-500/40' :
-              frame.frameType === 'FIN' ? 'text-rose-400 bg-rose-950/60 border-rose-500/40' :
+              frame.frameType === 'DATA' ? 'text-[var(--signal)] bg-[var(--signal)]/60 border-[var(--signal)]/40' :
+              frame.frameType === 'FIN' ? 'text-[var(--bad)] bg-[var(--bad)]/10 border-[var(--bad)]/40' :
               'text-[var(--warn)] bg-[var(--warn)]/20 border-[var(--warn)]';
 
             return (
               <div
                 key={frame.id}
                 onClick={() => setSelectedFrame(frame)}
-                className={`p-3 rounded-lg border font-mono text-xs cursor-pointer transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${
+ className={`p-3 border font-mono text-xs cursor-pointer transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${
                   isSelected
-                    ? 'bg-[var(--paper-2)]/90 border-emerald-500'
+                    ? 'bg-[var(--paper-2)]/90 border-[var(--ok)]'
                     : 'bg-[var(--paper)]/60 border-[var(--line)]/80 hover:border-[var(--line)]'
                 }`}
               >
                 <div className="flex items-center gap-3">
-                  <span className={`px-2 py-0.5 rounded border text-[10px] font-bold ${typeColor}`}>
+ <span className={`px-2 py-0.5 border text-[10px] font-bold ${typeColor}`}>
                     {frame.frameType} 0x0{frame.frameTypeCode}
                   </span>
                   <div className="flex items-center gap-2">
                     <span className="text-[var(--muted)]">Stream</span>
-                    <span className="text-white font-bold px-1.5 py-0.5 rounded bg-[var(--paper-2)] text-[11px]">
+ <span className="text-[var(--text)] font-bold px-1.5 py-0.5 bg-[var(--paper-2)] text-[11px]">
                       #{frame.streamId}
                     </span>
                   </div>

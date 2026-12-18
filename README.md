@@ -54,11 +54,14 @@ git clone git@github.com:ItOmegaDev/OmegaProxy.git
 cd OmegaProxy
 
 cp .env.example .env
-# Local loopback use: EDGEPROXY_API_KEY may stay empty.
+# Local loopback use: API keys may stay empty.
 # Generate the private gateway IPC secret:
 openssl rand -hex 32   # EDGEPROXY_INTERNAL_SECRET
-# For remote/Docker access, also generate an admin key:
-openssl rand -hex 32   # EDGEPROXY_API_KEY
+# For remote/Docker access, configure users (or a legacy admin key):
+openssl rand -hex 24   # EDGEPROXY_API_KEYS=alice:<key>:admin,bob:<key>:viewer
+openssl rand -hex 32   # EDGEPROXY_API_KEY (legacy single admin key)
+# Optional TOTP MFA secret (base32, >= 16 chars):
+openssl rand -base64 32 | tr -d '='   # EDGEPROXY_TOTP_SECRET
 
 npm ci
 make build              # Go gateway + agent + dashboard
@@ -67,13 +70,13 @@ make build              # Go gateway + agent + dashboard
 Run the gateway and control plane in separate terminals:
 
 ```bash
-# Terminal 1 — public ingress on 8080/8443, agent tunnel on 4242
+# Terminal 1 - public ingress on 8080/8443, agent tunnel on 4242
 ./bin/edgeproxy-gateway \
   -http-port 8080 -tls-port 8443 -tunnel-port 4242 \
   -internal-addr 127.0.0.1:8081 \
   -domain omegaproxy.mesh
 
-# Terminal 2 — control plane + dashboard
+# Terminal 2 - control plane + dashboard
 npm run dev
 ```
 
@@ -95,7 +98,8 @@ curl -X POST http://127.0.0.1:3000/api/tunnels \
   -subdomain demo \
   -port 3000 \
   -token 'edg_tok_...' \
-  -domain omegaproxy.mesh
+  -domain omegaproxy.mesh \
+  -tunnel-tls=true -tunnel-ca ./certs/tunnel-ca.pem
 ```
 
 Only the SHA-256 hash of the agent token is stored in the database and sent to the gateway. If a token is lost, rotate it:
@@ -112,7 +116,9 @@ All settings are environment variables; see [`.env.example`](.env.example).
 | Variable | Purpose |
 | --- | --- |
 | `HOST`, `PORT` | Control-plane bind address and port. Non-loopback requires an API key. |
-| `EDGEPROXY_API_KEY` | Admin bearer key (≥ 24 URL-safe chars). Required for remote access. |
+| `EDGEPROXY_API_KEY` | Legacy single admin bearer key (≥ 24 URL-safe chars). Required for remote access if `EDGEPROXY_API_KEYS` is empty. |
+| `EDGEPROXY_API_KEYS` | Multi-user keys: `name:key[:admin\|viewer]`, comma-separated. `viewer` is read-only. A non-empty invalid list aborts startup. |
+| `EDGEPROXY_TOTP_SECRET` | Optional base32 secret (≥ 16 chars) enabling RFC 6238 TOTP MFA. |
 | `EDGEPROXY_ALLOWED_ORIGINS` | Extra allowed browser origins (comma-separated). |
 | `EDGEPROXY_INTERNAL_SECRET` | Shared secret for the gateway's private `/internal/*` IPC. |
 | `GATEWAY_INTERNAL_URL` | Gateway IPC base URL (default `http://127.0.0.1:8081`). |
@@ -125,13 +131,16 @@ All settings are environment variables; see [`.env.example`](.env.example).
 
 ### Authentication model
 
-- **With `EDGEPROXY_API_KEY`:** every `/api/*` route except `/api/health` requires `Authorization: Bearer <key>`. WebSocket clients pass the key as the second `Sec-WebSocket-Protocol` value.
-- **Without a key:** the API is accepted only from loopback; mutations additionally require `X-OmegaProxy-CSRF: 1`. A non-loopback `HOST` without a key aborts startup.
+- **With `EDGEPROXY_API_KEYS` / `EDGEPROXY_API_KEY`:** every `/api/*` route except `/api/health` requires `Authorization: Bearer <key>`. WebSocket clients pass the key as the second `Sec-WebSocket-Protocol` value.
+- **Roles:** `admin` keys can read and mutate; `viewer` keys are limited to `GET`/`HEAD`/`OPTIONS`. Legacy `EDGEPROXY_API_KEY` is treated as `admin`.
+- **TOTP MFA:** when `EDGEPROXY_TOTP_SECRET` is set, requests also require `X-OmegaProxy-TOTP: <6-digit code>` (WebSocket: third subprotocol value). `GET /api/auth/status` reports whether auth/TOTP is enabled.
+- **Without any key:** the API is accepted only from loopback; mutations additionally require `X-OmegaProxy-CSRF: 1`. A non-loopback `HOST` without a key aborts startup.
 - Browser origins are checked against the request host (plus `EDGEPROXY_ALLOWED_ORIGINS`).
 - From the dashboard console, persist a key for the session with:
 
   ```js
   localStorage.setItem("edgeproxy_api_key", "<key>");
+  localStorage.setItem("edgeproxy_totp", "<6-digit code>");
   ```
 
 ## Docker
@@ -149,7 +158,8 @@ docker compose up -d --build
   ssh -L 3000:127.0.0.1:3000 user@server
   ```
 
-- Certificates persist in the `edge-certs` volume. They are **self-signed**.
+- Certificates persist in the `edge-certs` volume. They are **self-signed** unless the gateway is built/configured with ACME.
+- Base images in `Dockerfile.gateway` / `Dockerfile.dashboard` are pinned by digest; the gateway is built with `-tags acme`.
 
 ## Gateway CLI flags
 
@@ -162,9 +172,9 @@ docker compose up -d --build
 -internal-addr      Private IPC address (default 127.0.0.1:8081)
 -internal-secret    Shared secret for private IPC (required to enable it)
 -cert-dir           TLS certificate directory (default ./certs)
--tunnel-tls         Enable TLS on the tunnel wire (default false)
--tunnel-cert        PEM certificate for the tunnel listener (optional)
--tunnel-key         PEM private key for the tunnel listener (optional)
+-tunnel-tls         Enable TLS on the tunnel wire (default true; fail-closed)
+-tunnel-cert        PEM certificate for the tunnel listener (self-signed if omitted)
+-tunnel-key         PEM private key for the tunnel listener (self-signed if omitted)
 -tunnel-ca          CA bundle to verify agent client certs (enables mTLS)
 -tunnel-max-conns   Max concurrent agent connections (default 1024)
 -acme              Enable Let's Encrypt (requires -tags acme build)
@@ -189,7 +199,7 @@ make security    # gitleaks over the working tree
 npm run build
 ```
 
-CI (`.github/workflows/ci.yml`) runs Go build/vet/race tests, TypeScript checks, unit tests, the production build and a gitleaks secret scan.
+CI (`.github/workflows/ci.yml`) runs Go build/vet/race tests, TypeScript checks, unit tests, the production build and a gitleaks secret scan. A separate DAST workflow (`.github/workflows/dast.yml`) builds gateway/agent, starts the stack with auth enabled, runs an auth smoke check and scans the control plane with OWASP ZAP.
 
 ### Benchmarks and fuzzing
 
@@ -208,8 +218,8 @@ cd gateway && go test ./proxy/ -fuzz=FuzzValidSubdomain -fuzztime=30s
 | --- | --- | --- | --- | --- |
 | `ReadFrame` (1 KB payload) | 594 | 1739 | 1136 | 4 |
 | `Encode` (1 KB payload) | 460 | 2245 | 1152 | 1 |
-| `ValidSubdomain` | 4.6 | — | 0 | 0 |
-| `VerifyAuthorization` | 419 | — | 192 | 3 |
+| `ValidSubdomain` | 4.6 | - | 0 | 0 |
+| `VerifyAuthorization` | 419 | - | 192 | 3 |
 
 These are micro-benchmarks of the hot path; end-to-end RPS/p99 depend on network, local service and hardware.
 
@@ -221,19 +231,22 @@ The following controls are implemented:
 - Tunnel/agent tokens are 256-bit CSPRNG values; only SHA-256 hashes are stored and compared in constant time.
 - The gateway denies tunnel registration by default: no configured tunnel, inactive tunnel, empty hash or invalid token all fail.
 - `/internal/*` handlers live on a separate listener, require a shared secret, and are never attached to the public ingress.
+- Control-plane auth supports named admin/viewer keys and optional TOTP MFA; login attempts are rate-limited and locked out after repeated failures.
 - Control-plane input is validated (subdomain, ports, protocols, IPs, query shape) and error responses do not leak internals.
 - Secrets are redacted from users/collection APIs.
 - Request bodies are capped at 1 MB; security headers and a production CSP are set.
+- Tunnel wire is TLS by default on both gateway and agent; mTLS is available via `-tunnel-ca`.
+- Container base images are pinned by digest; CI includes DAST for the control plane.
 
 See [`SECURITY.md`](SECURITY.md) for the threat model and deployment checklist.
 
 ## Limitations
 
 - **TLS is self-signed by default.** The gateway generates ECDSA certificates for the edge mesh; they are not trusted by browsers. For publicly trusted certs, build with `-tags acme` and run with `-acme -acme-domains ...` (Let's Encrypt). Do not present the default as public ACME/Let's Encrypt.
-- **The tunnel wire (`:4242`) supports optional TLS.** Enable it with `-tunnel-tls` on the gateway (and `-tunnel-tls` on the agent). By default it is plain TCP for backwards compatibility; run it on a trusted network or enable TLS/mTLS for production. The agent token authenticates the tunnel but, when TLS is off, does not encrypt it.
-- **Single-admin authorization.** There is no user login or per-tenant RBAC; the control plane is an admin surface.
+- **The tunnel wire (`:4242`) is TLS by default.** The gateway generates a self-signed tunnel certificate unless `-tunnel-cert`/`-tunnel-key` are supplied, so agents must pass `-tunnel-ca` (or `-tunnel-tls=false` only on a trusted network). Enable mTLS with `-tunnel-ca` on the gateway.
+- **Authorization is admin/viewer, not per-tenant.** There is no per-resource RBAC; the control plane is still an admin surface. Optional TOTP MFA is shared across keys.
 - **The PostgreSQL schema in `db/` is optional reference material.** The running control plane uses Firestore (or memory).
-- **Fuzzing is available locally** (`go test -fuzz=...`); CI runs unit tests, type checks and a secret scan. DAST is not yet wired into CI.
+- **Fuzzing is available locally** (`go test -fuzz=...`); CI runs unit tests, type checks, a secret scan and a control-plane DAST job. There is no external security audit.
 
 ## License
 
@@ -247,13 +260,13 @@ Made by **ItOmegaDev** · https://github.com/ItOmegaDev/OmegaProxy
 
 ## Українською
 
-OmegaProxy — self-hosted edge reverse proxy: Go-шлюз обробляє публічний трафік, Go-агент тунелює локальні сервіси, Node.js/React відповідають за керування та телеметрію.
+OmegaProxy - self-hosted edge reverse proxy: Go-шлюз обробляє публічний трафік, Go-агент тунелює локальні сервіси, Node.js/React відповідають за керування та телеметрію.
 
 Швидкий старт:
 
 ```bash
 cp .env.example .env
-# заповніть EDGEPROXY_API_KEY та EDGEPROXY_INTERNAL_SECRET (openssl rand -hex 32)
+# заповніть EDGEPROXY_API_KEYS (або EDGEPROXY_API_KEY) та EDGEPROXY_INTERNAL_SECRET (openssl rand -hex 32)
 npm ci && make build
 ./bin/edgeproxy-gateway -http-port 8080 -tls-port 8443 -tunnel-port 4242
 npm run dev
@@ -261,8 +274,8 @@ npm run dev
 
 Важливо:
 
-- Панель за замовчуванням слухає `127.0.0.1`; для віддаленого доступу задайте `EDGEPROXY_API_KEY`.
+- Панель за замовчуванням слухає `127.0.0.1`; для віддаленого доступу задайте `EDGEPROXY_API_KEYS` (ролі admin/viewer) або `EDGEPROXY_API_KEY`. Опційно вмикається TOTP через `EDGEPROXY_TOTP_SECRET`.
 - Firestore-правила закриті повністю; сервер працює через Admin SDK.
 - Токени агентів зберігаються лише як SHA-256-хеш.
-- TLS у шлюзі **самопідписаний**; тунель `:4242` за замовчуванням — звичайний TCP, але можна увімкнути TLS/mTLS через `-tunnel-tls`.
-- PostgreSQL-схема в `db/` є довідковою; робоче сховище — Firestore (або пам'ять).
+- TLS у шлюзі **самопідписаний** (ACME доступний при збірці з `-tags acme`); тунель `:4242` за замовчуванням працює через TLS, для self-signed сертифіката агенту потрібен `-tunnel-ca`.
+- PostgreSQL-схема в `db/` є довідковою; робоче сховище - Firestore (або пам'ять).

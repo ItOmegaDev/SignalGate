@@ -1,15 +1,16 @@
 # Multi-stage Go build for the EdgeProxy gateway.
-FROM golang:1.22-alpine AS builder
+FROM golang:1.22-alpine@sha256:1699c10032ca2582ec89a24a1312d986a3f094aed3d5c1147b19880afe40e052 AS builder
 
 WORKDIR /app
 COPY gateway/ ./gateway/
+# Resolve module checksums inside the image build; sources are pinned in go.sum.
 
 WORKDIR /app/gateway
-ARG BUILD_TAGS=""
+ARG BUILD_TAGS="acme"
 RUN GOWORK=off CGO_ENABLED=0 GOOS=linux go build -tags "${BUILD_TAGS}" -trimpath -ldflags="-s -w" -o /bin/edgeproxy-gateway .
 
 # Minimal runtime image, non-root, unprivileged ports only.
-FROM alpine:3.20
+FROM alpine:3.20@sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc
 
 RUN apk --no-cache add ca-certificates tzdata \
     && addgroup -g 10001 -S edgeproxy \

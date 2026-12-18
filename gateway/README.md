@@ -1,16 +1,35 @@
 # OmegaProxy Gateway (Go Core)
 
-High-Performance Distributed Edge Router with 9-byte framed binary multiplexing, automatic Let's Encrypt TLS termination, and sliding-window Token Bucket rate limiting.
+Go edge ingress: public HTTP/HTTPS listener, SNI TLS termination, 9-byte framed binary multiplexing tunnel, per-IP token-bucket rate limiting, and a private control-plane IPC listener.
 
 ## Features
-- **Multiplexed Wire Protocol**: 9-byte header framing (`[StreamID: 4B][Type: 1B][Length: 4B]`).
-- **Low Memory Footprint**: Zero-copy I/O handling 100,000+ RPS under 35MB RAM.
-- **DDoS Shield**: Per-IP atomic token bucket with sliding-window refill and auto-jailing after 5 consecutive violations.
-- **TLS Termination**: SNI-driven wildcard routing (`*.edgeproxy.mesh`).
+
+- **Multiplexed wire protocol:** 9-byte header framing (`[StreamID: 4B][Type: 1B][Length: 4B]`).
+- **Rate limiting:** per-IP atomic token bucket with burst capacity.
+- **Tunnel security:** TLS on the tunnel wire is enabled by default (`-tunnel-tls=true`, fail-closed). Optional mTLS with `-tunnel-ca`. Plain TCP requires an explicit `-tunnel-tls=false` and is for local debugging only.
+- **TLS termination:** SNI-driven routing for `*.omegaproxy.mesh`; self-signed ECDSA certificates are generated into `-cert-dir` unless ACME is enabled.
+- **ACME (optional):** build with `-tags acme` (adds `golang.org/x/crypto/acme`) and run with `-acme -acme-domains cert.example.com -acme-email ops@example.com`. Without the tag `-acme` is a no-op/error and the gateway stays self-signed.
+- **Private IPC:** `/internal/*` and `/metrics` live on `-internal-addr` (default `127.0.0.1:8081`), require `-internal-secret` / `EDGEPROXY_INTERNAL_SECRET`, and are disabled when the secret is empty.
 
 ## Build & Run
+
 ```bash
 cd gateway
-go build -o edgeproxy-gateway main.go
-./edgeproxy-gateway --http-port=80 --tls-port=443 --tunnel-port=4242 --domain=edgeproxy.mesh
+go build -tags acme -o ../bin/edgeproxy-gateway .
+
+# Minimal local run
+../bin/edgeproxy-gateway \
+  -http-port 8080 -tls-port 8443 -tunnel-port 4242 \
+  -internal-addr 127.0.0.1:8081 \
+  -internal-secret "$(openssl rand -hex 32)" \
+  -domain omegaproxy.mesh
+```
+
+Key flags: `-http-port`, `-tls-port`, `-tunnel-port`, `-domain`, `-rps`, `-burst`, `-internal-addr`, `-internal-secret`, `-cert-dir`, `-tunnel-tls`, `-tunnel-cert`, `-tunnel-key`, `-tunnel-ca`, `-tunnel-max-conns`, `-acme`, `-acme-domains`, `-acme-email`, `-acme-cache`.
+
+## Tests
+
+```bash
+go vet ./... && go test ./...
+go test ./... -bench=. -benchmem
 ```

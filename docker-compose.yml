@@ -18,7 +18,8 @@ services:
       - "0.0.0.0:8081"
       - -cert-dir
       - /app/certs
-      - -tunnel-tls
+      - -tunnel-tls=true
+      # For public ACME certs add: -acme -acme-domains=example.com -acme-email=ops@example.com
       - -domain
       - ${BASE_DOMAIN:-edgeproxy.mesh}
       - -rps
@@ -59,7 +60,11 @@ services:
     environment:
       - PORT=3000
       - HOST=0.0.0.0
-      - EDGEPROXY_API_KEY=${EDGEPROXY_API_KEY:?set EDGEPROXY_API_KEY in .env}
+      # Multi-user credentials: name:key[:admin|viewer], comma-separated.
+      - EDGEPROXY_API_KEYS=${EDGEPROXY_API_KEYS:-}
+      - EDGEPROXY_API_KEY=${EDGEPROXY_API_KEY:-}
+      # Optional TOTP MFA (base32 secret). When set, every request needs a code.
+      - EDGEPROXY_TOTP_SECRET=${EDGEPROXY_TOTP_SECRET:-}
       - EDGEPROXY_ALLOWED_ORIGINS=${EDGEPROXY_ALLOWED_ORIGINS:-}
       - EDGEPROXY_INTERNAL_SECRET=${EDGEPROXY_INTERNAL_SECRET:?set EDGEPROXY_INTERNAL_SECRET in .env}
       - GATEWAY_INTERNAL_URL=http://edge-gateway:8081

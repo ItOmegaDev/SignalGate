@@ -46,7 +46,7 @@ export const ClientAgentSetup: React.FC<ClientAgentSetupProps> = ({ language }) 
       copied: 'Скопійовано!',
       localApiTitle: 'Вбудований локальний REST API агента (127.0.0.1:4040):',
       localApiDesc: 'Агент автоматично піднімає локальний ендпоінт для перевірки стану та інтеграції з локальними скриптами',
-      dockerDesc: 'Розгортання VPS Gateway: Запускає високопродуктивний Edge Router на Go/Rust, Redis для рейт-лімітів та ACME CertBot',
+      dockerDesc: 'Розгортання VPS Gateway: Go Edge Router, in-memory Token Bucket та опційний ACME (-tags acme)',
     },
     en: {
       title: 'Client Agent Setup & Edge Node Deployment',
@@ -65,7 +65,7 @@ export const ClientAgentSetup: React.FC<ClientAgentSetupProps> = ({ language }) 
       copied: 'Copied!',
       localApiTitle: 'Built-in Local REST API (127.0.0.1:4040):',
       localApiDesc: 'Local daemon exposes lightweight endpoints to inspect tunnel state, latency and active streams',
-      dockerDesc: 'VPS Gateway Deploy: Runs the Go/Rust High-Performance Edge Router, Redis for Token Bucket state, and ACME CertBot',
+      dockerDesc: 'VPS Gateway Deploy: Go Edge Router, in-memory Token Bucket, and optional ACME (-tags acme)',
     },
   }[language];
 
@@ -183,32 +183,32 @@ WantedBy=multi-user.target
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[var(--paper-2)]/80 border border-[var(--line)] p-5 rounded-xl">
+ <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[var(--paper-2)]/80 border border-[var(--line)] p-5">
         <div>
           <div className="flex items-center gap-2">
-            <span className="p-1.5 rounded-lg bg-[var(--accent)]/10 border border-[var(--accent)] text-[var(--accent)]">
+ <span className="p-1.5 bg-[var(--accent)]/10 border border-[var(--accent)] text-[var(--accent)]">
               <DownloadCloud className="w-5 h-5" />
             </span>
-            <h1 className="text-xl font-bold text-white tracking-tight font-mono">{t.title}</h1>
+            <h1 className="text-xl font-bold text-[var(--text)] tracking-tight font-mono">{t.title}</h1>
           </div>
           <p className="text-sm text-[var(--muted)] mt-1">{t.subtitle}</p>
         </div>
       </div>
 
       {/* 1-Click Install Script Bar */}
-      <div className="bg-[var(--paper)] border border-[var(--line)] rounded-xl p-5 space-y-3 font-mono text-xs">
+ <div className="bg-[var(--paper)] border border-[var(--line)] p-5 space-y-3 font-mono text-xs">
         <div className="flex items-center justify-between">
           <span className="text-[var(--ink-2)] font-bold">{t.quickInstall}</span>
           <span className="text-[10px] text-[var(--muted)]">Go / Rust Standalone Binary (No dependencies)</span>
         </div>
 
-        <div className="flex items-center justify-between bg-[var(--paper-2)] border border-[var(--line)] rounded-lg p-3">
+ <div className="flex items-center justify-between bg-[var(--paper-2)] border border-[var(--line)] p-3">
           <code className="text-[var(--accent)] select-all">
             curl -sSL https://get.omegaproxy.mesh | bash
           </code>
           <button
             onClick={() => handleCopy('install', 'curl -sSL https://get.omegaproxy.mesh | bash')}
-            className="flex items-center gap-1 px-3 py-1 rounded bg-[var(--paper-2)] hover:bg-[var(--line)] text-[var(--ink)] transition-colors"
+ className="flex items-center gap-1 px-3 py-1 bg-[var(--paper-2)] hover:bg-[var(--line)] text-[var(--ink)] transition-colors"
           >
             {copiedKey === 'install' ? <Check className="w-3.5 h-3.5 text-[var(--accent)]" /> : <Copy className="w-3.5 h-3.5" />}
             <span>{copiedKey === 'install' ? t.copied : t.copyBtn}</span>
@@ -225,10 +225,10 @@ WantedBy=multi-user.target
       <div className="flex items-center gap-2 border-b border-[var(--line)] pb-2 font-mono text-xs overflow-x-auto scrollbar-none">
         <button
           onClick={() => setSelectedTab('cli')}
-          className={`px-3 py-1.5 rounded-lg transition-colors whitespace-nowrap ${
+ className={`px-3 py-1.5 transition-colors whitespace-nowrap ${
             selectedTab === 'cli'
-              ? 'bg-[var(--accent)] text-white font-bold'
-              : 'text-[var(--muted)] hover:text-white hover:bg-[var(--paper-2)]'
+              ? 'bg-[var(--signal)] text-[var(--signal-ink)] font-bold'
+              : 'text-[var(--muted)] hover:text-[var(--text)] hover:bg-[var(--paper-2)]'
           }`}
         >
           {t.tabCli}
@@ -236,10 +236,10 @@ WantedBy=multi-user.target
 
         <button
           onClick={() => setSelectedTab('yaml')}
-          className={`px-3 py-1.5 rounded-lg transition-colors whitespace-nowrap ${
+ className={`px-3 py-1.5 transition-colors whitespace-nowrap ${
             selectedTab === 'yaml'
-              ? 'bg-[var(--accent)] text-white font-bold'
-              : 'text-[var(--muted)] hover:text-white hover:bg-[var(--paper-2)]'
+              ? 'bg-[var(--signal)] text-[var(--signal-ink)] font-bold'
+              : 'text-[var(--muted)] hover:text-[var(--text)] hover:bg-[var(--paper-2)]'
           }`}
         >
           {t.tabYaml}
@@ -247,10 +247,10 @@ WantedBy=multi-user.target
 
         <button
           onClick={() => setSelectedTab('docker')}
-          className={`px-3 py-1.5 rounded-lg transition-colors whitespace-nowrap ${
+ className={`px-3 py-1.5 transition-colors whitespace-nowrap ${
             selectedTab === 'docker'
-              ? 'bg-[var(--accent)] text-white font-bold'
-              : 'text-[var(--muted)] hover:text-white hover:bg-[var(--paper-2)]'
+              ? 'bg-[var(--signal)] text-[var(--signal-ink)] font-bold'
+              : 'text-[var(--muted)] hover:text-[var(--text)] hover:bg-[var(--paper-2)]'
           }`}
         >
           {t.tabDocker}
@@ -258,10 +258,10 @@ WantedBy=multi-user.target
 
         <button
           onClick={() => setSelectedTab('systemd')}
-          className={`px-3 py-1.5 rounded-lg transition-colors whitespace-nowrap ${
+ className={`px-3 py-1.5 transition-colors whitespace-nowrap ${
             selectedTab === 'systemd'
-              ? 'bg-[var(--accent)] text-white font-bold'
-              : 'text-[var(--muted)] hover:text-white hover:bg-[var(--paper-2)]'
+              ? 'bg-[var(--signal)] text-[var(--signal-ink)] font-bold'
+              : 'text-[var(--muted)] hover:text-[var(--text)] hover:bg-[var(--paper-2)]'
           }`}
         >
           {t.tabSystemd}
@@ -270,8 +270,8 @@ WantedBy=multi-user.target
 
       {/* Tab Content */}
       {selectedTab === 'cli' && (
-        <div className="bg-[var(--paper-2)]/90 border border-[var(--line)] rounded-xl p-5 space-y-4 font-mono text-xs">
-          <h3 className="font-bold text-white text-sm">{t.builderTitle}</h3>
+ <div className="bg-[var(--paper-2)]/90 border border-[var(--line)] p-5 space-y-4 font-mono text-xs">
+          <h3 className="font-bold text-[var(--text)] text-sm">{t.builderTitle}</h3>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
@@ -280,7 +280,7 @@ WantedBy=multi-user.target
                 type="number"
                 value={cliPort}
                 onChange={(e) => setCliPort(Number(e.target.value))}
-                className="w-full bg-[var(--paper)] border border-[var(--line)] rounded px-3 py-2 text-white focus:outline-none focus:border-emerald-500"
+ className="w-full bg-[var(--paper)] border border-[var(--line)] px-3 py-2 text-[var(--text)] focus:outline-none focus:border-[var(--ok)]"
               />
             </div>
 
@@ -290,7 +290,7 @@ WantedBy=multi-user.target
                 type="text"
                 value={cliSubdomain}
                 onChange={(e) => setCliSubdomain(e.target.value)}
-                className="w-full bg-[var(--paper)] border border-[var(--line)] rounded px-3 py-2 text-white focus:outline-none focus:border-emerald-500"
+ className="w-full bg-[var(--paper)] border border-[var(--line)] px-3 py-2 text-[var(--text)] focus:outline-none focus:border-[var(--ok)]"
               />
             </div>
 
@@ -299,7 +299,7 @@ WantedBy=multi-user.target
               <select
                 value={cliProtocol}
                 onChange={(e) => setCliProtocol(e.target.value as ProtocolType)}
-                className="w-full bg-[var(--paper)] border border-[var(--line)] rounded px-3 py-2 text-white uppercase focus:outline-none focus:border-emerald-500"
+ className="w-full bg-[var(--paper)] border border-[var(--line)] px-3 py-2 text-[var(--text)] uppercase focus:outline-none focus:border-[var(--ok)]"
               >
                 <option value="quic">QUIC (HTTP/3)</option>
                 <option value="http2">HTTP/2</option>
@@ -311,11 +311,11 @@ WantedBy=multi-user.target
 
           <div>
             <span className="block text-[var(--muted)] mb-1">{t.generatedCommand}</span>
-            <div className="flex items-center justify-between bg-[var(--paper)] border border-[var(--line)] rounded-lg p-3">
+ <div className="flex items-center justify-between bg-[var(--paper)] border border-[var(--line)] p-3">
               <code className="text-[var(--accent)] break-all">{cliCommand}</code>
               <button
                 onClick={() => handleCopy('cmd', cliCommand)}
-                className="flex items-center gap-1 px-3 py-1 rounded bg-[var(--paper-2)] hover:bg-[var(--line)] text-[var(--ink)] ml-2 flex-shrink-0 transition-colors"
+ className="flex items-center gap-1 px-3 py-1 bg-[var(--paper-2)] hover:bg-[var(--line)] text-[var(--ink)] ml-2 flex-shrink-0 transition-colors"
               >
                 {copiedKey === 'cmd' ? <Check className="w-3.5 h-3.5 text-[var(--accent)]" /> : <Copy className="w-3.5 h-3.5" />}
                 <span>{copiedKey === 'cmd' ? t.copied : t.copyBtn}</span>
@@ -324,14 +324,14 @@ WantedBy=multi-user.target
           </div>
 
           {/* Local REST API Box */}
-          <div className="bg-[var(--paper)] p-4 rounded-lg border border-[var(--line)]/80 space-y-2 text-[11px]">
-            <span className="font-bold text-teal-300 block">{t.localApiTitle}</span>
+ <div className="bg-[var(--paper)] p-4 border border-[var(--line)]/80 space-y-2 text-[11px]">
+            <span className="font-bold text-[var(--signal)] block">{t.localApiTitle}</span>
             <p className="text-[var(--muted)]">{t.localApiDesc}</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[var(--ink-2)]">
-              <div className="bg-[var(--paper-2)] p-2 rounded border border-[var(--line)]">
+ <div className="bg-[var(--paper-2)] p-2 border border-[var(--line)]">
                 <span className="text-[var(--accent)] font-bold">GET</span> /api/tunnels
               </div>
-              <div className="bg-[var(--paper-2)] p-2 rounded border border-[var(--line)]">
+ <div className="bg-[var(--paper-2)] p-2 border border-[var(--line)]">
                 <span className="text-[var(--accent)] font-bold">GET</span> /api/healthz (latency & streams)
               </div>
             </div>
@@ -340,55 +340,55 @@ WantedBy=multi-user.target
       )}
 
       {selectedTab === 'yaml' && (
-        <div className="bg-[var(--paper-2)]/90 border border-[var(--line)] rounded-xl p-5 space-y-3 font-mono text-xs">
+ <div className="bg-[var(--paper-2)]/90 border border-[var(--line)] p-5 space-y-3 font-mono text-xs">
           <div className="flex items-center justify-between">
-            <span className="font-bold text-white">/etc/omegaproxy/omegaproxy.yaml</span>
+            <span className="font-bold text-[var(--text)]">/etc/omegaproxy/omegaproxy.yaml</span>
             <button
               onClick={() => handleCopy('yaml', yamlConfig)}
-              className="flex items-center gap-1 px-3 py-1 rounded bg-[var(--paper-2)] hover:bg-[var(--line)] text-[var(--ink)] transition-colors"
+ className="flex items-center gap-1 px-3 py-1 bg-[var(--paper-2)] hover:bg-[var(--line)] text-[var(--ink)] transition-colors"
             >
               {copiedKey === 'yaml' ? <Check className="w-3.5 h-3.5 text-[var(--accent)]" /> : <Copy className="w-3.5 h-3.5" />}
               <span>{copiedKey === 'yaml' ? t.copied : t.copyBtn}</span>
             </button>
           </div>
-          <pre className="bg-[var(--paper)] border border-[var(--line)] p-4 rounded-lg overflow-x-auto text-[var(--accent)] leading-relaxed max-h-96">
+ <pre className="bg-[var(--paper)] border border-[var(--line)] p-4 overflow-x-auto text-[var(--accent)] leading-relaxed max-h-96">
             {yamlConfig}
           </pre>
         </div>
       )}
 
       {selectedTab === 'docker' && (
-        <div className="bg-[var(--paper-2)]/90 border border-[var(--line)] rounded-xl p-5 space-y-3 font-mono text-xs">
+ <div className="bg-[var(--paper-2)]/90 border border-[var(--line)] p-5 space-y-3 font-mono text-xs">
           <div className="flex items-center justify-between">
-            <span className="font-bold text-white">VPS Gateway Docker Deployment</span>
+            <span className="font-bold text-[var(--text)]">VPS Gateway Docker Deployment</span>
             <button
               onClick={() => handleCopy('docker', dockerCompose)}
-              className="flex items-center gap-1 px-3 py-1 rounded bg-[var(--paper-2)] hover:bg-[var(--line)] text-[var(--ink)] transition-colors"
+ className="flex items-center gap-1 px-3 py-1 bg-[var(--paper-2)] hover:bg-[var(--line)] text-[var(--ink)] transition-colors"
             >
               {copiedKey === 'docker' ? <Check className="w-3.5 h-3.5 text-[var(--accent)]" /> : <Copy className="w-3.5 h-3.5" />}
               <span>{copiedKey === 'docker' ? t.copied : t.copyBtn}</span>
             </button>
           </div>
           <p className="text-[var(--muted)] text-[11px]">{t.dockerDesc}</p>
-          <pre className="bg-[var(--paper)] border border-[var(--line)] p-4 rounded-lg overflow-x-auto text-sky-300 leading-relaxed max-h-96">
+ <pre className="bg-[var(--paper)] border border-[var(--line)] p-4 overflow-x-auto text-[var(--signal)] leading-relaxed max-h-96">
             {dockerCompose}
           </pre>
         </div>
       )}
 
       {selectedTab === 'systemd' && (
-        <div className="bg-[var(--paper-2)]/90 border border-[var(--line)] rounded-xl p-5 space-y-3 font-mono text-xs">
+ <div className="bg-[var(--paper-2)]/90 border border-[var(--line)] p-5 space-y-3 font-mono text-xs">
           <div className="flex items-center justify-between">
-            <span className="font-bold text-white">/etc/systemd/system/omegaproxy.service</span>
+            <span className="font-bold text-[var(--text)]">/etc/systemd/system/omegaproxy.service</span>
             <button
               onClick={() => handleCopy('systemd', systemdService)}
-              className="flex items-center gap-1 px-3 py-1 rounded bg-[var(--paper-2)] hover:bg-[var(--line)] text-[var(--ink)] transition-colors"
+ className="flex items-center gap-1 px-3 py-1 bg-[var(--paper-2)] hover:bg-[var(--line)] text-[var(--ink)] transition-colors"
             >
               {copiedKey === 'systemd' ? <Check className="w-3.5 h-3.5 text-[var(--accent)]" /> : <Copy className="w-3.5 h-3.5" />}
               <span>{copiedKey === 'systemd' ? t.copied : t.copyBtn}</span>
             </button>
           </div>
-          <pre className="bg-[var(--paper)] border border-[var(--line)] p-4 rounded-lg overflow-x-auto text-[var(--warn)] leading-relaxed max-h-96">
+ <pre className="bg-[var(--paper)] border border-[var(--line)] p-4 overflow-x-auto text-[var(--warn)] leading-relaxed max-h-96">
             {systemdService}
           </pre>
         </div>

@@ -39,7 +39,7 @@ export const CertManager: React.FC<CertManagerProps> = ({
       title: 'Автоматичний SSL / Let\'s Encrypt (ACME v2)',
       subtitle: 'Випуск та авто-оновлення Wildcard SSL-сертифікатів для піддоменів без простою сервісу',
       issueNewBtn: 'Випустити Новий Сертифікат',
-      acmeStatus: 'ACME v2 Directory: З\'єднано з Let\'s Encrypt Production',
+      acmeStatus: 'ACME: опція збірки gateway (-tags acme); без неї - self-signed fallback',
       domainCol: 'Домен / Піддомени',
       issuerCol: 'Центр Сертифікації',
       expiresCol: 'Термін дії',
@@ -66,7 +66,7 @@ export const CertManager: React.FC<CertManagerProps> = ({
       title: 'Automated SSL / Let\'s Encrypt (ACME v2)',
       subtitle: 'Seamless issuance & auto-renewal of Wildcard SSL certificates for all mesh subdomains',
       issueNewBtn: 'Issue New Certificate',
-      acmeStatus: 'ACME v2 Directory: Connected to Let\'s Encrypt Production',
+      acmeStatus: 'ACME: gateway build option (-tags acme); self-signed fallback otherwise',
       domainCol: 'Domain / SANs',
       issuerCol: 'Certificate Authority',
       expiresCol: 'Validity',
@@ -87,7 +87,7 @@ export const CertManager: React.FC<CertManagerProps> = ({
       verifyingDesc: 'OmegaProxy is checking DNS propagation for the temporary verification token',
       issuedSuccess: 'Certificate issued and hot-reloaded into OmegaProxy router!',
       closeBtn: 'Close',
-      ocspStapled: 'OCSP Stapling: Active',
+      ocspStapled: 'OCSP Stapling: per certificate',
     },
   }[language];
 
@@ -101,7 +101,7 @@ export const CertManager: React.FC<CertManagerProps> = ({
       onIssueCert({
         domain: isWildcard && !domainInput.startsWith('*.') ? `*.${domainInput}` : domainInput,
         wildcard: isWildcard,
-        issuer: "Let's Encrypt Authority E1",
+        issuer: 'Pending verification',
         status: 'valid',
         validFrom: new Date().toISOString().split('T')[0],
         validTo: new Date(Date.now() + 90 * 86400000).toISOString().split('T')[0],
@@ -109,7 +109,7 @@ export const CertManager: React.FC<CertManagerProps> = ({
         challengeType,
         sanList: [domainInput, `*.${domainInput}`],
         ocspStapled: true,
-        fingerprint: `SHA256: ${Math.random().toString(16).substring(2, 10).toUpperCase()}:${Math.random().toString(16).substring(2, 10).toUpperCase()}`,
+        fingerprint: 'Pending - issued by the gateway certificate manager',
         autoRenew: true,
       });
     }, 1800);
@@ -124,13 +124,13 @@ export const CertManager: React.FC<CertManagerProps> = ({
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[var(--paper-2)]/80 border border-[var(--line)] p-5 rounded-xl">
+ <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[var(--paper-2)]/80 border border-[var(--line)] p-5">
         <div>
           <div className="flex items-center gap-2">
-            <span className="p-1.5 rounded-lg bg-[var(--accent)]/10 border border-[var(--accent)] text-[var(--accent)]">
+ <span className="p-1.5 bg-[var(--accent)]/10 border border-[var(--accent)] text-[var(--accent)]">
               <KeyRound className="w-5 h-5" />
             </span>
-            <h1 className="text-xl font-bold text-white tracking-tight font-mono">{t.title}</h1>
+            <h1 className="text-xl font-bold text-[var(--text)] tracking-tight font-mono">{t.title}</h1>
           </div>
           <p className="text-sm text-[var(--muted)] mt-1">{t.subtitle}</p>
         </div>
@@ -140,7 +140,7 @@ export const CertManager: React.FC<CertManagerProps> = ({
             setIssueStep('form');
             setIsModalOpen(true);
           }}
-          className="flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-[var(--accent)] hover:bg-[var(--accent)] text-white font-mono text-sm font-semibold transition-colors shadow-lg shadow-emerald-900/30"
+ className="flex items-center justify-center gap-2 px-4 py-2 bg-[var(--signal)] hover:brightness-110 text-[var(--signal-ink)] font-mono text-sm font-semibold transition-colors"
         >
           <Plus className="w-4 h-4" />
           <span>{t.issueNewBtn}</span>
@@ -148,7 +148,7 @@ export const CertManager: React.FC<CertManagerProps> = ({
       </div>
 
       {/* ACME Status Banner */}
-      <div className="bg-[var(--paper)]/70 border border-[var(--line)]/80 rounded-xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-mono">
+ <div className="bg-[var(--paper)]/70 border border-[var(--line)]/80 p-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-mono">
         <div className="flex items-center gap-2 text-[var(--accent)]">
           <CheckCircle2 className="w-4 h-4 text-[var(--accent)]" />
           <span>{t.acmeStatus}</span>
@@ -156,7 +156,7 @@ export const CertManager: React.FC<CertManagerProps> = ({
         <div className="flex items-center gap-3 text-[var(--muted)]">
           <span className="flex items-center gap-1">
             <Lock className="w-3.5 h-3.5 text-[var(--accent)]" />
-            <span>TLS 1.3 / ECDSA P-256</span>
+            <span>TLS 1.2+ / ECDSA P-256</span>
           </span>
           <span>•</span>
           <span className="text-[var(--ink-2)]">{t.ocspStapled}</span>
@@ -165,7 +165,7 @@ export const CertManager: React.FC<CertManagerProps> = ({
 
       {/* Certificates Cards / Table */}
       {certificates.length === 0 ? (
-        <div className="bg-[var(--paper)]/70 border border-[var(--line)]/80 rounded-xl p-8 text-center space-y-3 font-mono">
+ <div className="bg-[var(--paper)]/70 border border-[var(--line)]/80 p-8 text-center space-y-3 font-mono">
           <KeyRound className="w-10 h-10 text-[var(--faint)] mx-auto" />
           <h3 className="text-sm font-semibold text-[var(--ink-2)]">
             {language === 'ua' ? 'Немає активних SSL/TLS сертифікатів' : 'No active SSL/TLS certificates'}
@@ -180,7 +180,7 @@ export const CertManager: React.FC<CertManagerProps> = ({
               setIssueStep('form');
               setIsModalOpen(true);
             }}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[var(--accent)] hover:bg-[var(--accent)] text-white text-xs font-semibold shadow-lg shadow-emerald-900/30 transition-colors"
+ className="inline-flex items-center gap-2 px-4 py-2 bg-[var(--signal)] hover:brightness-110 text-[var(--signal-ink)] text-xs font-semibold transition-colors"
           >
             <Plus className="w-4 h-4" />
             <span>{t.issueNewBtn}</span>
@@ -191,24 +191,24 @@ export const CertManager: React.FC<CertManagerProps> = ({
           {certificates.map((cert) => (
             <div
               key={cert.id}
-              className="bg-[var(--paper-2)]/90 border border-[var(--line)] hover:border-[var(--line)] rounded-xl p-5 shadow-sm space-y-4 font-mono text-xs transition-all"
+ className="bg-[var(--paper-2)]/90 border border-[var(--line)] hover:border-[var(--line)] p-5 space-y-4 font-mono text-xs transition-colors"
             >
               <div className="flex items-start justify-between">
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="w-2.5 h-2.5 rounded-full bg-[var(--accent)] "></span>
-                    <h3 className="font-bold text-white text-sm tracking-wide">{cert.domain}</h3>
+ <span className="w-2.5 h-2.5 rounded-full bg-[var(--accent)]"></span>
+                    <h3 className="font-bold text-[var(--text)] text-sm tracking-wide">{cert.domain}</h3>
                   </div>
                   <div className="text-[11px] text-[var(--muted)] mt-1">Issuer: {cert.issuer}</div>
                 </div>
 
-                <span className="px-2 py-0.5 rounded bg-[var(--accent-soft)]/80 border border-emerald-800 text-[var(--accent)] uppercase text-[10px] font-bold">
+ <span className="px-2 py-0.5 bg-[var(--accent-soft)]/80 border border-[var(--ok)] text-[var(--accent)] uppercase text-[10px] font-bold">
                   {cert.status}
                 </span>
               </div>
 
               {/* SANs and challenge info */}
-              <div className="bg-[var(--paper)]/80 p-3 rounded-lg border border-[var(--line)]/80 space-y-2">
+ <div className="bg-[var(--paper)]/80 p-3 border border-[var(--line)]/80 space-y-2">
                 <div className="flex justify-between">
                   <span className="text-[var(--muted)]">Challenge Type:</span>
                   <span className="text-[var(--ink-2)]">{cert.challengeType}</span>
@@ -221,7 +221,7 @@ export const CertManager: React.FC<CertManagerProps> = ({
                   <span className="text-[var(--muted)]">Days Remaining:</span>
                   <span className="text-[var(--accent)] font-bold">{cert.daysRemaining} days</span>
                 </div>
-                <div className="text-[10px] text-[var(--muted)] truncate pt-1 border-t border-zinc-850">
+                <div className="text-[10px] text-[var(--muted)] truncate pt-1 border-t border-[var(--line-strong)]">
                   Fingerprint: {cert.fingerprint}
                 </div>
               </div>
@@ -235,7 +235,7 @@ export const CertManager: React.FC<CertManagerProps> = ({
                 <button
                   onClick={() => onRenewCert(cert.id)}
                   disabled={cert.status === 'renewing'}
-                  className="px-3 py-1 rounded bg-[var(--paper-2)] hover:bg-[var(--line)] text-[var(--ink)] transition-colors flex items-center gap-1"
+ className="px-3 py-1 bg-[var(--paper-2)] hover:bg-[var(--line)] text-[var(--ink)] transition-colors flex items-center gap-1"
                 >
                   <RefreshCw className={`w-3 h-3 ${cert.status === 'renewing' ? 'animate-spin' : ''}`} />
                   <span>{cert.status === 'renewing' ? t.renewing : t.forceRenewBtn}</span>
@@ -248,14 +248,14 @@ export const CertManager: React.FC<CertManagerProps> = ({
 
       {/* Modal for Issuing New SSL Cert */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fadeIn">
-          <div className="bg-[var(--paper-2)] border border-[var(--line)] rounded-xl max-w-lg w-full p-6 shadow-2xl space-y-4 font-mono text-xs">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[var(--bg)] animate-fadeIn">
+ <div className="bg-[var(--paper-2)] border border-[var(--line)] max-w-lg w-full p-6 space-y-4 font-mono text-xs">
             <div className="flex items-start justify-between border-b border-[var(--line)] pb-3">
               <div>
-                <h2 className="text-base font-bold text-white">{t.modalTitle}</h2>
+                <h2 className="text-base font-bold text-[var(--text)]">{t.modalTitle}</h2>
                 <p className="text-[11px] text-[var(--muted)] mt-0.5">{t.modalSubtitle}</p>
               </div>
-              <button onClick={handleModalClose} className="text-[var(--muted)] hover:text-white">✕</button>
+              <button onClick={handleModalClose} className="text-[var(--muted)] hover:text-[var(--text)]">✕</button>
             </div>
 
             {issueStep === 'form' && (
@@ -268,7 +268,7 @@ export const CertManager: React.FC<CertManagerProps> = ({
                     value={domainInput}
                     onChange={(e) => setDomainInput(e.target.value)}
                     placeholder="myhomelab.dev"
-                    className="w-full bg-[var(--paper)] border border-[var(--line)] rounded px-3 py-2 text-white focus:outline-none focus:border-emerald-500"
+ className="w-full bg-[var(--paper)] border border-[var(--line)] px-3 py-2 text-[var(--text)] focus:outline-none focus:border-[var(--ok)]"
                   />
                 </div>
 
@@ -277,7 +277,7 @@ export const CertManager: React.FC<CertManagerProps> = ({
                     type="checkbox"
                     checked={isWildcard}
                     onChange={(e) => setIsWildcard(e.target.checked)}
-                    className="rounded accent-emerald-500"
+ className="accent-[var(--ok)]"
                   />
                   <span>{t.wildcardLabel}</span>
                 </label>
@@ -288,9 +288,9 @@ export const CertManager: React.FC<CertManagerProps> = ({
                     <button
                       type="button"
                       onClick={() => setChallengeType('DNS-01')}
-                      className={`p-2 rounded border text-left transition-colors ${
+ className={`p-2 border text-left transition-colors ${
                         challengeType === 'DNS-01'
-                          ? 'bg-[var(--accent-soft)]/60 border-emerald-500 text-[var(--accent)]'
+                          ? 'bg-[var(--accent-soft)]/60 border-[var(--ok)] text-[var(--accent)]'
                           : 'bg-[var(--paper)] border-[var(--line)] text-[var(--muted)]'
                       }`}
                     >
@@ -301,9 +301,9 @@ export const CertManager: React.FC<CertManagerProps> = ({
                     <button
                       type="button"
                       onClick={() => setChallengeType('HTTP-01')}
-                      className={`p-2 rounded border text-left transition-colors ${
+ className={`p-2 border text-left transition-colors ${
                         challengeType === 'HTTP-01'
-                          ? 'bg-[var(--accent-soft)]/60 border-emerald-500 text-[var(--accent)]'
+                          ? 'bg-[var(--accent-soft)]/60 border-[var(--ok)] text-[var(--accent)]'
                           : 'bg-[var(--paper)] border-[var(--line)] text-[var(--muted)]'
                       }`}
                     >
@@ -317,13 +317,13 @@ export const CertManager: React.FC<CertManagerProps> = ({
                   <button
                     type="button"
                     onClick={handleModalClose}
-                    className="px-4 py-2 rounded bg-[var(--paper-2)] hover:bg-[var(--line)] text-[var(--ink-2)]"
+ className="px-4 py-2 bg-[var(--paper-2)] hover:bg-[var(--line)] text-[var(--ink-2)]"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
-                    className="px-4 py-2 rounded bg-[var(--accent)] hover:bg-[var(--accent)] text-white font-bold"
+ className="px-4 py-2 bg-[var(--signal)] hover:brightness-110 text-[var(--signal-ink)] font-bold"
                   >
                     {t.startIssueBtn}
                   </button>
@@ -334,10 +334,10 @@ export const CertManager: React.FC<CertManagerProps> = ({
             {issueStep === 'challenge' && (
               <div className="py-8 text-center space-y-3">
                 <RefreshCw className="w-8 h-8 text-[var(--accent)] animate-spin mx-auto" />
-                <h3 className="text-white font-bold text-sm">{t.verifyingTitle}</h3>
+                <h3 className="text-[var(--text)] font-bold text-sm">{t.verifyingTitle}</h3>
                 <p className="text-[var(--muted)] text-[11px] max-w-sm mx-auto">{t.verifyingDesc}</p>
-                <div className="bg-[var(--paper)] p-2 rounded text-[10px] text-[var(--accent)] border border-[var(--line)] inline-block font-mono">
-                  TXT _acme-challenge.{domainInput} → {Math.random().toString(36).substring(2, 18)}
+ <div className="bg-[var(--paper)] p-2 text-[10px] text-[var(--accent)] border border-[var(--line)] inline-block font-mono">
+                  TXT _acme-challenge.{domainInput} → (challenge token is generated by the gateway)
                 </div>
               </div>
             )}
@@ -345,13 +345,13 @@ export const CertManager: React.FC<CertManagerProps> = ({
             {issueStep === 'issued' && (
               <div className="py-6 text-center space-y-4">
                 <CheckCircle2 className="w-10 h-10 text-[var(--accent)] mx-auto" />
-                <h3 className="text-white font-bold text-sm">{t.issuedSuccess}</h3>
+                <h3 className="text-[var(--text)] font-bold text-sm">{t.issuedSuccess}</h3>
                 <p className="text-[var(--muted)] text-[11px]">
-                  ECDSA certificate active for *.${domainInput}. Traffic automatically routes over HTTPS with HTTP/3 QUIC support.
+                  Certificate request sent to the control plane for ${domainInput}. Check the certificate list for the real issuer and fingerprint.
                 </p>
                 <button
                   onClick={handleModalClose}
-                  className="px-5 py-2 rounded bg-[var(--accent)] hover:bg-[var(--accent)] text-white font-bold"
+ className="px-5 py-2 bg-[var(--signal)] hover:brightness-110 text-[var(--signal-ink)] font-bold"
                 >
                   {t.closeBtn}
                 </button>

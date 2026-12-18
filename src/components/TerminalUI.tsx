@@ -51,15 +51,15 @@ export const TerminalUI: React.FC<TerminalUIProps> = ({
   };
 
   return (
-    <div className="bg-[var(--paper)] text-[var(--accent)] font-mono text-xs rounded-xl border border-[var(--accent)] shadow-2xl p-4 sm:p-6 overflow-hidden select-none">
+ <div className="bg-[var(--paper)] text-[var(--accent)] font-mono text-xs border border-[var(--accent)] p-4 sm:p-6 overflow-hidden select-none">
       {/* Top Header Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[var(--accent)] pb-3 mb-4">
-        <div className="flex items-center gap-2 text-white">
+        <div className="flex items-center gap-2 text-[var(--text)]">
           <TerminalIcon className="w-4 h-4 text-[var(--accent)]" />
           <span className="font-bold tracking-wider">OMEGAPROXY TERMINAL UI (TUI)</span>
-          <span className="text-[var(--muted)] text-[10px]">v2.4-mesh</span>
+          <span className="text-[var(--muted)] text-[10px]">v1.0.0</span>
           {isAttackActive && (
-            <span className="bg-rose-950 text-rose-300 border border-rose-600 px-1.5 py-0.2 rounded text-[10px] ">
+ <span className="bg-[var(--bad)] text-[var(--bg)] border border-[var(--bad)] px-1.5 py-0.2 text-[10px]">
               [ATTACK IN PROGRESS]
             </span>
           )}
@@ -69,40 +69,40 @@ export const TerminalUI: React.FC<TerminalUIProps> = ({
         <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none text-[11px]">
           <button
             onClick={() => setActivePane('overview')}
-            className={`px-2 py-0.5 rounded transition-colors ${
-              activePane === 'overview' ? 'bg-[var(--accent)] text-black font-bold' : 'hover:bg-[var(--accent-soft)]/60'
+ className={`px-2 py-0.5 transition-colors ${
+              activePane === 'overview' ? 'bg-[var(--accent)] text-[var(--bg)] font-bold' : 'hover:bg-[var(--accent-soft)]/60'
             }`}
           >
             [1] OVERVIEW
           </button>
           <button
             onClick={() => setActivePane('tunnels')}
-            className={`px-2 py-0.5 rounded transition-colors ${
-              activePane === 'tunnels' ? 'bg-[var(--accent)] text-black font-bold' : 'hover:bg-[var(--accent-soft)]/60'
+ className={`px-2 py-0.5 transition-colors ${
+              activePane === 'tunnels' ? 'bg-[var(--accent)] text-[var(--bg)] font-bold' : 'hover:bg-[var(--accent-soft)]/60'
             }`}
           >
             [2] TUNNELS
           </button>
           <button
             onClick={() => setActivePane('logs')}
-            className={`px-2 py-0.5 rounded transition-colors ${
-              activePane === 'logs' ? 'bg-[var(--accent)] text-black font-bold' : 'hover:bg-[var(--accent-soft)]/60'
+ className={`px-2 py-0.5 transition-colors ${
+              activePane === 'logs' ? 'bg-[var(--accent)] text-[var(--bg)] font-bold' : 'hover:bg-[var(--accent-soft)]/60'
             }`}
           >
             [3] LOGS
           </button>
           <button
             onClick={() => setActivePane('shield')}
-            className={`px-2 py-0.5 rounded transition-colors ${
-              activePane === 'shield' ? 'bg-[var(--accent)] text-black font-bold' : 'hover:bg-[var(--accent-soft)]/60'
+ className={`px-2 py-0.5 transition-colors ${
+              activePane === 'shield' ? 'bg-[var(--accent)] text-[var(--bg)] font-bold' : 'hover:bg-[var(--accent-soft)]/60'
             }`}
           >
             [4] SHIELD
           </button>
           <button
             onClick={() => setActivePane('certs')}
-            className={`px-2 py-0.5 rounded transition-colors ${
-              activePane === 'certs' ? 'bg-[var(--accent)] text-black font-bold' : 'hover:bg-[var(--accent-soft)]/60'
+ className={`px-2 py-0.5 transition-colors ${
+              activePane === 'certs' ? 'bg-[var(--accent)] text-[var(--bg)] font-bold' : 'hover:bg-[var(--accent-soft)]/60'
             }`}
           >
             [5] CERTS
@@ -110,7 +110,7 @@ export const TerminalUI: React.FC<TerminalUIProps> = ({
 
           <button
             onClick={onToggleAttack}
-            className="px-2 py-0.5 rounded bg-[var(--paper-2)] hover:bg-rose-900/50 text-rose-300 border border-zinc-750 transition-colors ml-1"
+ className="px-2 py-0.5 bg-[var(--paper-2)] hover:bg-[var(--bad)]/50 text-[var(--bad)] border border-[var(--line-strong)] transition-colors ml-1"
             title="Press 'A' key"
           >
             [A] ATTACK
@@ -118,7 +118,7 @@ export const TerminalUI: React.FC<TerminalUIProps> = ({
 
           <button
             onClick={onExitTui}
-            className="px-2 py-0.5 rounded bg-[var(--paper-2)] hover:bg-[var(--paper-2)] text-[var(--ink-2)] border border-zinc-750 transition-colors ml-1"
+ className="px-2 py-0.5 bg-[var(--paper-2)] hover:bg-[var(--paper-2)] text-[var(--ink-2)] border border-[var(--line-strong)] transition-colors ml-1"
             title="Press 'Q' key"
           >
             [Q] EXIT
@@ -127,31 +127,31 @@ export const TerminalUI: React.FC<TerminalUIProps> = ({
       </div>
 
       {/* System Gauges Box */}
-      <div className="bg-[var(--paper)] border border-emerald-900/80 rounded p-3 mb-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-[11px]">
+ <div className="bg-[var(--paper)] border border-[var(--ok)]/80 p-3 mb-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-[11px]">
         <div>
           <div className="text-[var(--muted)]">EDGE CPU USAGE</div>
-          <div className="text-white font-bold">
+          <div className="text-[var(--text)] font-bold">
             {renderProgressBar(telemetry.edgeCpuPercent, 100)} {telemetry.edgeCpuPercent}%
           </div>
         </div>
 
         <div>
           <div className="text-[var(--muted)]">EDGE RAM MEMORY</div>
-          <div className="text-white font-bold">
+          <div className="text-[var(--text)] font-bold">
             {renderProgressBar(telemetry.edgeMemoryMb, 256)} {telemetry.edgeMemoryMb}MB
           </div>
         </div>
 
         <div>
           <div className="text-[var(--muted)]">THROUGHPUT RPS</div>
-          <div className="text-white font-bold">
+          <div className="text-[var(--text)] font-bold">
             {renderProgressBar(telemetry.currentRps, telemetry.peakRps || 100)} {telemetry.currentRps} r/s
           </div>
         </div>
 
         <div>
           <div className="text-[var(--muted)]">TOKEN BUCKET FILL</div>
-          <div className={`font-bold ${config.currentTokens < 15 ? 'text-rose-400' : 'text-[var(--accent)]'}`}>
+          <div className={`font-bold ${config.currentTokens < 15 ? 'text-[var(--bad)]' : 'text-[var(--accent)]'}`}>
             {renderProgressBar(config.currentTokens, config.capacity)}{' '}
             {Math.floor(config.currentTokens)}/{config.capacity}
           </div>
@@ -161,30 +161,30 @@ export const TerminalUI: React.FC<TerminalUIProps> = ({
       {/* Pane Content */}
       {activePane === 'overview' && (
         <div className="space-y-4">
-          <div className="border border-emerald-900 rounded p-4 bg-[var(--paper)]">
+ <div className="border border-[var(--ok)] p-4 bg-[var(--paper)]">
             <div className="text-[var(--accent)] font-bold mb-2">┌── TOPOLOGY & MESH STATUS ──────────────────────────┐</div>
             <pre className="text-[11px] text-[var(--ink-2)] leading-relaxed overflow-x-auto">
 {`[ Global Internet Clients ] 
       │ 
       ▼ HTTPS:443 / QUIC:443
 ┌────────────────────────────────────────────────────────┐
-│ VPS Gateway: Frankfurt VPS-01 (159.65.120.48)           │
-│ • State: In-Memory Token Bucket + Redis Sync           │
-│ • Epoll Concurrency: ${telemetry.activeConnections} active socket streams         │
+│ Edge Gateway (OmegaProxy Go core)                      │
+│ • State: In-Memory Token Bucket                        │
+│ • Active WS readers: ${telemetry.activeConnections} socket streams            │
 │ • Latencies: p50=${telemetry.p50LatencyMs}ms / p95=${telemetry.p95LatencyMs}ms / p99=${telemetry.p99LatencyMs}ms     │
 └───────────────────────┬────────────────────────────────┘
-                        │ Encrypted QUIC Multiplexed Stream
-                        ▼ (RTT: 14.2ms • Jitter: ${telemetry.tunnelJitterMs}ms • Loss: ${telemetry.packetLossPercent}%)
+                        │ Multiplexed agent tunnel
+                        ▼ (Jitter: ${telemetry.tunnelJitterMs}ms • Loss: ${telemetry.packetLossPercent}%)
 ┌────────────────────────────────────────────────────────┐
 │ Local Client Machine (Client Agent Daemon)             │
 │ • Active Mappings: ${tunnels.length} local services tunneled          │
-│ • NAT Traversal: UDP Hole Punching (Direct P2P socket) │
+│ • Transport: TCP tunnel (TLS by default)               │
 └────────────────────────────────────────────────────────┘`}
             </pre>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="border border-emerald-900 rounded p-3 bg-[var(--paper)]">
+ <div className="border border-[var(--ok)] p-3 bg-[var(--paper)]">
               <div className="text-[var(--accent)] font-bold mb-2">ACTIVE TUNNEL ROUTES</div>
               <div className="space-y-1 text-[11px]">
                 {tunnels.length === 0 ? (
@@ -200,16 +200,16 @@ export const TerminalUI: React.FC<TerminalUIProps> = ({
               </div>
             </div>
 
-            <div className="border border-emerald-900 rounded p-3 bg-[var(--paper)]">
+ <div className="border border-[var(--ok)] p-3 bg-[var(--paper)]">
               <div className="text-[var(--accent)] font-bold mb-2">SECURITY SHIELD TELEMETRY</div>
               <div className="space-y-1 text-[11px] text-[var(--ink-2)]">
                 <div className="flex justify-between">
                   <span>DDoS Algorithm:</span>
-                  <span className="text-white uppercase font-bold">{config.algorithm}</span>
+                  <span className="text-[var(--text)] uppercase font-bold">{config.algorithm}</span>
                 </div>
                 <div className="flex justify-between">
                   <span>Jailed Botnet IPs:</span>
-                  <span className="text-rose-400 font-bold">{config.blockedIpRecords.length} active bans</span>
+                  <span className="text-[var(--bad)] font-bold">{config.blockedIpRecords.length} active bans</span>
                 </div>
                 <div className="flex justify-between">
                   <span>Dropped Requests:</span>
@@ -222,10 +222,10 @@ export const TerminalUI: React.FC<TerminalUIProps> = ({
       )}
 
       {activePane === 'tunnels' && (
-        <div className="border border-emerald-900 rounded p-3 bg-[var(--paper)] overflow-x-auto">
+ <div className="border border-[var(--ok)] p-3 bg-[var(--paper)] overflow-x-auto">
           <div className="text-[var(--accent)] font-bold mb-2">TUNNELS INVENTORY TABLE</div>
           <table className="w-full text-left text-[11px]">
-            <thead className="text-[var(--muted)] border-b border-emerald-900/60 pb-1">
+            <thead className="text-[var(--muted)] border-b border-[var(--ok)]/60 pb-1">
               <tr>
                 <th className="py-1">SUBDOMAIN</th>
                 <th className="py-1">LOCAL TARGET</th>
@@ -235,7 +235,7 @@ export const TerminalUI: React.FC<TerminalUIProps> = ({
                 <th className="py-1">STATUS</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-zinc-900">
+            <tbody className="divide-y text-[var(--muted)]">
               {tunnels.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="py-3 text-center text-[var(--muted)] italic">
@@ -248,7 +248,7 @@ export const TerminalUI: React.FC<TerminalUIProps> = ({
                     <td className="py-1 text-[var(--accent)] font-bold">{t.subdomain}.omegaproxy.mesh</td>
                     <td className="py-1">{t.targetHost}:{t.targetPort}</td>
                     <td className="py-1 uppercase text-[var(--muted)]">{t.protocol}</td>
-                    <td className="py-1 text-white">{t.activeStreams}</td>
+                    <td className="py-1 text-[var(--text)]">{t.activeStreams}</td>
                     <td className="py-1 text-[var(--warn)]">{t.rateLimit.maxRps} r/s</td>
                     <td className="py-1 text-[var(--accent)] uppercase font-semibold">{t.status}</td>
                   </tr>
@@ -260,7 +260,7 @@ export const TerminalUI: React.FC<TerminalUIProps> = ({
       )}
 
       {activePane === 'logs' && (
-        <div className="border border-emerald-900 rounded p-3 bg-[var(--paper)] space-y-2">
+ <div className="border border-[var(--ok)] p-3 bg-[var(--paper)] space-y-2">
           <div className="flex items-center justify-between text-[var(--accent)] font-bold">
             <span>LIVE TRAFFIC LOG STREAM</span>
             <span className="text-[var(--muted)] text-[10px]">Showing last {requests.length} records</span>
@@ -273,15 +273,15 @@ export const TerminalUI: React.FC<TerminalUIProps> = ({
               </div>
             ) : (
               requests.slice(0, 25).map((req) => (
-                <div key={req.id} className="flex items-center gap-2 hover:bg-[var(--paper-2)]/60 p-0.5 rounded">
+ <div key={req.id} className="flex items-center gap-2 hover:bg-[var(--paper-2)]/60 p-0.5">
                   <span className="text-[var(--muted)]">{new Date(req.timestamp).toLocaleTimeString()}</span>
                   <span
-                    className={`font-bold px-1 rounded ${
+ className={`font-bold px-1 ${
                       req.statusCode === 200
                         ? 'text-[var(--accent)] bg-[var(--accent-soft)]'
                         : req.statusCode === 429
                         ? 'text-[var(--warn)] bg-[var(--warn)]'
-                        : 'text-rose-400 bg-rose-950'
+                        : 'text-[var(--bad)] bg-[var(--bad)]'
                     }`}
                   >
                     [{req.statusCode}]
@@ -298,14 +298,14 @@ export const TerminalUI: React.FC<TerminalUIProps> = ({
       )}
 
       {activePane === 'shield' && (
-        <div className="border border-emerald-900 rounded p-3 bg-[var(--paper)] space-y-3">
+ <div className="border border-[var(--ok)] p-3 bg-[var(--paper)] space-y-3">
           <div className="text-[var(--accent)] font-bold">RATE LIMITER & JAILED IP RECORDS</div>
           <div className="text-[var(--muted)] text-[11px]">
             Algorithm: {config.algorithm.toUpperCase()} | Capacity: {config.capacity} | Refill: {config.refillRate} tokens/sec
           </div>
 
           <table className="w-full text-left text-[11px]">
-            <thead className="text-[var(--muted)] border-b border-emerald-900 pb-1">
+            <thead className="text-[var(--muted)] border-b border-[var(--ok)] pb-1">
               <tr>
                 <th className="py-1">JAILED IP</th>
                 <th className="py-1">REASON</th>
@@ -319,7 +319,7 @@ export const TerminalUI: React.FC<TerminalUIProps> = ({
                 </tr>
               ) : (
                 config.blockedIpRecords.map((r) => (
-                  <tr key={r.ip} className="text-rose-400">
+                  <tr key={r.ip} className="text-[var(--bad)]">
                     <td className="py-1 font-bold">{r.ip}</td>
                     <td className="py-1 text-[var(--ink-2)]">{r.reason}</td>
                     <td className="py-1 text-[var(--warn)]">
@@ -334,7 +334,7 @@ export const TerminalUI: React.FC<TerminalUIProps> = ({
       )}
 
       {activePane === 'certs' && (
-        <div className="border border-emerald-900 rounded p-3 bg-[var(--paper)] space-y-2">
+ <div className="border border-[var(--ok)] p-3 bg-[var(--paper)] space-y-2">
           <div className="text-[var(--accent)] font-bold">ACME V2 SSL CERTIFICATES</div>
           <div className="space-y-2 text-[11px]">
             {certificates.length === 0 ? (
@@ -343,8 +343,8 @@ export const TerminalUI: React.FC<TerminalUIProps> = ({
               </div>
             ) : (
               certificates.map((c) => (
-                <div key={c.id} className="p-2 border border-[var(--line)] rounded bg-[var(--paper)]">
-                  <div className="flex justify-between font-bold text-white">
+ <div key={c.id} className="p-2 border border-[var(--line)] bg-[var(--paper)]">
+                  <div className="flex justify-between font-bold text-[var(--text)]">
                     <span>{c.domain}</span>
                     <span className="text-[var(--accent)]">VALID ({c.daysRemaining} days left)</span>
                   </div>
@@ -359,7 +359,7 @@ export const TerminalUI: React.FC<TerminalUIProps> = ({
       )}
 
       {/* Terminal Footer */}
-      <div className="mt-4 pt-3 border-t border-emerald-950 text-[var(--muted)] text-[10px] flex flex-col sm:flex-row items-center justify-between gap-2">
+      <div className="mt-4 pt-3 border-t border-[var(--ok)] text-[var(--muted)] text-[10px] flex flex-col sm:flex-row items-center justify-between gap-2">
         <div>Shortcuts: [1] Overview [2] Tunnels [3] Logs [4] Shield [5] Certs [A] Attack [Q] Exit</div>
         <div>OmegaProxy/v2.4 (built with Go/Rust async runtime)</div>
       </div>

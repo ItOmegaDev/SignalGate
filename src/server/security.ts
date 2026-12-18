@@ -1,4 +1,5 @@
 import crypto from "crypto";
+import { isIP } from "node:net";
 
 /**
  * Shared security primitives for the OmegaProxy control plane.
@@ -98,16 +99,99 @@ export function redactSecrets<T>(value: T, depth = 0): T {
 export function isValidIp(value: unknown): value is string {
   if (typeof value !== "string") return false;
   const v = value.trim();
-  const ipv4 = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(v);
-  if (ipv4) {
-    return ipv4.slice(1).every((octet) => {
-      const n = Number(octet);
-      return n >= 0 && n <= 255;
-    });
+  if (!v) return false;
+  // The Node runtime implements full RFC 4291/791 validation; no hand-rolled
+  // IPv6 parser that silently accepts compressed garbage like "1::2::3".
+  return isIP(v) !== 0;
+}
+
+export interface ApiUser {
+  name: string;
+  key: string;
+  role: "admin" | "viewer";
+}
+
+/**
+ * Parses EDGEPROXY_API_KEYS: comma-separated `name:key[:role]` entries.
+ * Keys must be URL-safe and at least MIN_API_KEY_LENGTH chars. Invalid entries
+ * are dropped so a typo cannot create an empty-credential account.
+ */
+export function parseApiUsers(raw: string | undefined): ApiUser[] {
+  if (!raw) return [];
+  const users: ApiUser[] = [];
+  const seen = new Set<string>();
+  for (const entry of raw.split(",")) {
+    const parts = entry.trim().split(":");
+    if (parts.length < 2) continue;
+    const [name, key, roleRaw] = parts;
+    if (!name || !/^[A-Za-z0-9._-]{1,64}$/.test(name)) continue;
+    if (!key || key.length < MIN_API_KEY_LENGTH || !/^[A-Za-z0-9._~-]+$/.test(key)) continue;
+    if (seen.has(name)) continue;
+    const role = roleRaw === "viewer" ? "viewer" : "admin";
+    seen.add(name);
+    users.push({ name, key, role });
   }
-  if (/^[0-9a-f:]+$/i.test(v) && v.includes(":")) {
-    if (v.split("::").length > 2) return false;
-    return true;
+  return users;
+}
+
+const BASE32_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+
+/** Decodes an RFC 4648 base32 secret (spaces, padding and case ignored). */
+export function base32Decode(secret: string): Buffer {
+  const clean = secret.toUpperCase().replace(/[\s=]/g, "");
+  let bits = 0;
+  let value = 0;
+  const out: number[] = [];
+  for (const char of clean) {
+    const idx = BASE32_ALPHABET.indexOf(char);
+    if (idx === -1) throw new Error("Invalid base32 secret");
+    value = (value << 5) | idx;
+    bits += 5;
+    if (bits >= 8) {
+      out.push((value >>> (bits - 8)) & 0xff);
+      bits -= 8;
+    }
+  }
+  return Buffer.from(out);
+}
+
+/** Generates an RFC 6238 TOTP code (HMAC-SHA1, 30 s step, 6 digits). */
+export function generateTotp(secret: string, timestampMs = Date.now()): string {
+  const key = base32Decode(secret);
+  const counter = Math.floor(timestampMs / 1000 / 30);
+  const buf = Buffer.alloc(8);
+  buf.writeBigUInt64BE(BigInt(counter));
+  const digest = crypto.createHmac("sha1", key).update(buf).digest();
+  const offset = digest[digest.length - 1] & 0x0f;
+  const binary =
+    ((digest[offset] & 0x7f) << 24) |
+    (digest[offset + 1] << 16) |
+    (digest[offset + 2] << 8) |
+    digest[offset + 3];
+  return String(binary % 1_000_000).padStart(6, "0");
+}
+
+/** Verifies a TOTP code with a +/-1 step (30 s) clock skew window. */
+export function verifyTotp(
+  secret: string,
+  code: unknown,
+  timestampMs = Date.now(),
+  window = 1,
+): boolean {
+  if (typeof code !== "string" || !/^\d{6}$/.test(code.trim())) return false;
+  const candidate = Buffer.from(code.trim(), "utf8");
+  let key: Buffer;
+  try {
+    key = base32Decode(secret);
+  } catch {
+    return false;
+  }
+  if (key.length < 10) return false;
+  for (let offset = -window; offset <= window; offset++) {
+    const expected = Buffer.from(generateTotp(secret, timestampMs + offset * 30_000), "utf8");
+    if (expected.length === candidate.length && crypto.timingSafeEqual(expected, candidate)) {
+      return true;
+    }
   }
   return false;
 }

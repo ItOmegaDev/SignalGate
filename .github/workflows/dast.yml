@@ -4,6 +4,12 @@ on:
   workflow_dispatch:
   schedule:
     - cron: "0 3 * * 1"
+  pull_request:
+    paths:
+      - "server.ts"
+      - "src/server/**"
+      - "gateway/**"
+      - ".github/workflows/dast.yml"
 
 permissions:
   contents: read
@@ -24,23 +30,45 @@ jobs:
           cache: npm
       - name: Install
         run: npm ci --no-audit --no-fund
-      - name: Build
+      - name: Build gateway and dashboard
         run: |
-          go build ./gateway/... ./agent/...
+          mkdir -p bin
+          (cd gateway && GOWORK=off go build -tags acme -trimpath -ldflags="-s -w" -o ../bin/edgeproxy-gateway .)
+          (cd agent && GOWORK=off go build -trimpath -ldflags="-s -w" -o ../bin/edgeproxy-agent .)
           npm run build
       - name: Start gateway
         run: |
           export DAST_INTERNAL_SECRET="$(openssl rand -hex 32)"
-          echo "DAST_INTERNAL_SECRET=$DAST_INTERNAL_SECRET" >> $GITHUB_ENV
-          ./bin/edgeproxy-gateway -http-port 8080 -tls-port 8443 -tunnel-port 4242 -internal-addr 127.0.0.1:8081 -domain edgeproxy.mesh -internal-secret "$DAST_INTERNAL_SECRET" &
+          export DAST_API_KEY="$(openssl rand -hex 24)"
+          echo "DAST_INTERNAL_SECRET=$DAST_INTERNAL_SECRET" >> "$GITHUB_ENV"
+          echo "DAST_API_KEY=$DAST_API_KEY" >> "$GITHUB_ENV"
+          ./bin/edgeproxy-gateway \
+            -http-port 8080 -tls-port 8443 -tunnel-port 4242 \
+            -internal-addr 127.0.0.1:8081 -internal-secret "$DAST_INTERNAL_SECRET" \
+            -domain edgeproxy.mesh > /tmp/gateway.log 2>&1 &
           sleep 2
       - name: Start control plane
         run: |
-          HOST=127.0.0.1 PORT=3000 EDGEPROXY_INTERNAL_SECRET="$DAST_INTERNAL_SECRET" GATEWAY_INTERNAL_URL=http://127.0.0.1:8081 GATEWAY_PUBLIC_URL=http://127.0.0.1:8080 node dist/server.cjs &
+          NODE_ENV=production HOST=127.0.0.1 PORT=3000 \
+            EDGEPROXY_API_KEY="$DAST_API_KEY" \
+            EDGEPROXY_INTERNAL_SECRET="$DAST_INTERNAL_SECRET" \
+            GATEWAY_INTERNAL_URL=http://127.0.0.1:8081 \
+            GATEWAY_PUBLIC_URL=http://127.0.0.1:8080 \
+            node dist/server.cjs > /tmp/control-plane.log 2>&1 &
           sleep 3
-      - name: ZAP baseline
+      - name: Auth smoke check
+        run: |
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:3000/api/health)" = "200"
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:3000/api/status)" = "401"
+          test "$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $DAST_API_KEY" http://127.0.0.1:3000/api/status)" = "200"
+      - name: ZAP baseline (control plane)
         uses: zaproxy/action-baseline@v0.12.0
         with:
-          target: "http://127.0.0.1:8080"
+          target: "http://127.0.0.1:3000"
           rules_file_name: ""
           cmd_options: "-a"
+      - name: Dump logs on failure
+        if: failure()
+        run: |
+          echo "=== gateway ==="; tail -100 /tmp/gateway.log || true
+          echo "=== control plane ==="; tail -100 /tmp/control-plane.log || true

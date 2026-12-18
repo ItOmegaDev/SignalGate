@@ -21,6 +21,7 @@ export interface BackendTunnel {
 }
 
 const API_KEY_STORAGE = 'edgeproxy_api_key';
+const TOTP_STORAGE = 'edgeproxy_totp';
 
 export function getStoredApiKey(): string | null {
   try {
@@ -39,15 +40,35 @@ export function setStoredApiKey(key: string): void {
   }
 }
 
+export function getStoredTotp(): string | null {
+  try {
+    return sessionStorage.getItem(TOTP_STORAGE);
+  } catch {
+    return null;
+  }
+}
+
+export function setStoredTotp(code: string): void {
+  try {
+    const clean = code.replace(/\D/g, '').slice(0, 6);
+    if (clean) sessionStorage.setItem(TOTP_STORAGE, clean);
+    else sessionStorage.removeItem(TOTP_STORAGE);
+  } catch {
+    // Session storage unavailable; TOTP must then be supplied per request.
+  }
+}
+
 /**
  * All control-plane calls are same-origin JSON. The CSRF header is required in
- * loopback mode, and the Bearer key is used when the server has auth enabled.
+ * loopback mode, and the Bearer key (+ optional TOTP) is used when auth is on.
  */
 function apiFetch(input: RequestInfo | URL, init: RequestInit = {}): Promise<Response> {
   const headers = new Headers(init.headers);
   headers.set('X-OmegaProxy-CSRF', '1');
   const key = getStoredApiKey();
   if (key) headers.set('Authorization', `Bearer ${key}`);
+  const totp = getStoredTotp();
+  if (totp) headers.set('X-OmegaProxy-TOTP', totp);
   return fetch(input, { ...init, headers });
 }
 
@@ -82,6 +103,12 @@ export interface AiDiagnosticResult {
 }
 
 export const api = {
+  async getAuthStatus(): Promise<{ authEnabled: boolean; totpRequired: boolean; user: { name: string; role: string } }> {
+    const res = await apiFetch('/api/auth/status');
+    if (!res.ok) throw new Error('Failed to fetch auth status');
+    return res.json();
+  },
+
   async getStatus() {
     const res = await apiFetch('/api/status');
     if (!res.ok) throw new Error('Failed to fetch gateway status');
@@ -283,7 +310,10 @@ export const api = {
 
       try {
         const apiKey = getStoredApiKey();
-        ws = apiKey ? new WebSocket(wsUrl, ['edgeproxy', apiKey]) : new WebSocket(wsUrl);
+        const totp = getStoredTotp();
+        ws = apiKey
+          ? new WebSocket(wsUrl, totp ? ['edgeproxy', apiKey, totp] : ['edgeproxy', apiKey])
+          : new WebSocket(wsUrl);
 
         ws.onopen = () => {
           if (onStatusChange) onStatusChange(true);

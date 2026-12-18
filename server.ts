@@ -31,8 +31,11 @@ import {
   hashToken,
   isAllowedCollection,
   isValidIp,
+  parseApiUsers,
   timingSafeEqual,
   validateSubdomain,
+  verifyTotp,
+  type ApiUser,
 } from "./src/server/security";
 
 // ==========================================
@@ -41,7 +44,30 @@ import {
 
 const PORT = Number(process.env.PORT) || 3000;
 const HOST = process.env.HOST?.trim() || "127.0.0.1";
-const API_KEY = process.env.EDGEPROXY_API_KEY?.trim() || "";
+// Legacy single-key credential; still supported and treated as an admin.
+const LEGACY_API_KEY = process.env.EDGEPROXY_API_KEY?.trim() || "";
+const API_USERS_RAW = process.env.EDGEPROXY_API_KEYS?.trim() || "";
+const API_USERS: ApiUser[] = parseApiUsers(API_USERS_RAW);
+if (LEGACY_API_KEY) {
+  API_USERS.push({ name: "admin", key: LEGACY_API_KEY, role: "admin" });
+}
+if (API_USERS_RAW && API_USERS.length === 0) {
+  console.error(
+    "[FATAL] EDGEPROXY_API_KEYS is set but contains no valid entries. " +
+      `Expected comma-separated name:key[:admin|viewer], keys >= ${MIN_API_KEY_LENGTH} URL-safe chars.`,
+  );
+  process.exit(1);
+}
+if (API_USERS.length === 0 && API_USERS_RAW) {
+  console.error("[FATAL] EDGEPROXY_API_KEYS contains no valid credentials.");
+  process.exit(1);
+}
+const AUTH_ENABLED = API_USERS.length > 0;
+const TOTP_SECRET = process.env.EDGEPROXY_TOTP_SECRET?.trim() || "";
+if (TOTP_SECRET && TOTP_SECRET.length < 16) {
+  console.error("[FATAL] EDGEPROXY_TOTP_SECRET must be a base32 secret of at least 16 chars.");
+  process.exit(1);
+}
 const GATEWAY_INTERNAL_URL = (process.env.GATEWAY_INTERNAL_URL?.trim() || "http://127.0.0.1:8081").replace(/\/+$/, "");
 const GATEWAY_PUBLIC_URL = (process.env.GATEWAY_PUBLIC_URL?.trim() || "http://127.0.0.1:80").replace(/\/+$/, "");
 const GATEWAY_INTERNAL_SECRET = process.env.EDGEPROXY_INTERNAL_SECRET?.trim() || "";
@@ -54,22 +80,48 @@ function isLoopbackHost(host: string): boolean {
   return host === "127.0.0.1" || host === "::1" || host === "localhost";
 }
 
-if (!isLoopbackHost(HOST) && !API_KEY) {
+if (!isLoopbackHost(HOST) && !AUTH_ENABLED) {
   // Binding an admin surface to a network interface without authentication is
   // forbidden. Fail closed instead of exposing the control plane.
   console.error(
-    "[FATAL] HOST is not loopback but EDGEPROXY_API_KEY is empty. " +
-      "Set a strong API key or bind HOST=127.0.0.1.",
+    "[FATAL] HOST is not loopback but no API credentials are configured. " +
+      "Set EDGEPROXY_API_KEYS (or EDGEPROXY_API_KEY) or bind HOST=127.0.0.1.",
   );
   process.exit(1);
 }
 
-if (API_KEY && (API_KEY.length < MIN_API_KEY_LENGTH || !/^[A-Za-z0-9._~-]+$/.test(API_KEY))) {
+if (
+  LEGACY_API_KEY &&
+  (LEGACY_API_KEY.length < MIN_API_KEY_LENGTH || !/^[A-Za-z0-9._~-]+$/.test(LEGACY_API_KEY))
+) {
   console.error(
     `[FATAL] EDGEPROXY_API_KEY must be at least ${MIN_API_KEY_LENGTH} chars and URL-safe ` +
       "(A-Z, a-z, 0-9, '.', '_', '~', '-').",
   );
   process.exit(1);
+}
+
+/** Finds the API user matching a presented bearer key (constant-time compare). */
+function findApiUser(presented: string): ApiUser | null {
+  let match: ApiUser | null = null;
+  for (const user of API_USERS) {
+    // Do not early-exit: keep comparison work independent of user index.
+    if (timingSafeEqual(presented, user.key)) match = user;
+  }
+  return match;
+}
+
+function isTotpValid(req: http.IncomingMessage): boolean {
+  if (!TOTP_SECRET) return true;
+  const raw = req.headers["x-omegaproxy-totp"] ?? req.headers["x-edgeproxy-totp"];
+  const code = Array.isArray(raw) ? raw[0] : raw;
+  return verifyTotp(TOTP_SECRET, code);
+}
+
+declare module "http" {
+  interface IncomingMessage {
+    authUser?: ApiUser;
+  }
 }
 
 const app = express();
@@ -263,13 +315,19 @@ server.on("upgrade", (req, socket, head) => {
     return;
   }
 
-  if (API_KEY) {
+  if (AUTH_ENABLED) {
     const protocols = String(req.headers["sec-websocket-protocol"] || "")
       .split(",")
       .map((value) => value.trim());
     const presented = protocols[1];
-    if (!presented || !timingSafeEqual(presented, API_KEY)) {
+    const totp = protocols[2];
+    const user = presented ? findApiUser(presented) : null;
+    if (!user) {
       rejectUpgrade(socket, "401", "Unauthorized");
+      return;
+    }
+    if (TOTP_SECRET && !verifyTotp(TOTP_SECRET, totp)) {
+      rejectUpgrade(socket, "401", "TOTP Required");
       return;
     }
     wss.handleUpgrade(req, socket, head, (ws) => wss.emit("connection", ws, req));
@@ -379,7 +437,10 @@ app.use((req, res, next) => {
     res.setHeader("Access-Control-Allow-Origin", origin);
     res.setHeader("Vary", "Origin");
     res.setHeader("Access-Control-Allow-Methods", "GET, POST, PATCH, DELETE, OPTIONS");
-    res.setHeader("Access-Control-Allow-Headers", "Authorization, Content-Type, X-EdgeProxy-CSRF");
+    res.setHeader(
+      "Access-Control-Allow-Headers",
+      "Authorization, Content-Type, X-OmegaProxy-CSRF, X-EdgeProxy-CSRF, X-OmegaProxy-TOTP, X-EdgeProxy-TOTP",
+    );
     res.setHeader("Access-Control-Max-Age", "600");
   }
 
@@ -468,11 +529,21 @@ app.use("/api", (req, res, next) => {
 
 app.use("/api", (req, res, next) => {
   const ip = clientIp(req);
-  if (API_KEY) {
+  if (AUTH_ENABLED) {
     const presented = extractBearer(req.headers.authorization);
-    if (!presented || !timingSafeEqual(presented, API_KEY)) {
+    const user = presented ? findApiUser(presented) : null;
+    if (!user) {
       recordAuthFailure(ip);
       return res.status(401).json({ error: "Unauthorized" });
+    }
+    if (!isTotpValid(req)) {
+      recordAuthFailure(ip);
+      return res.status(401).json({ error: "TOTP code required or invalid" });
+    }
+    req.authUser = user;
+    // Read-only viewers may inspect state but never mutate it.
+    if (user.role === "viewer" && !["GET", "HEAD", "OPTIONS"].includes(req.method)) {
+      return res.status(403).json({ error: "Viewer role cannot modify resources" });
     }
     return next();
   }
@@ -481,11 +552,21 @@ app.use("/api", (req, res, next) => {
     return res.status(403).json({ error: "Control plane is loopback-only" });
   }
 
-  if (!["GET", "HEAD", "OPTIONS"].includes(req.method) && req.headers["x-edgeproxy-csrf"] !== "1") {
+  const csrfHeader = req.headers["x-omegaproxy-csrf"] ?? req.headers["x-edgeproxy-csrf"];
+  if (!["GET", "HEAD", "OPTIONS"].includes(req.method) && csrfHeader !== "1") {
     return res.status(403).json({ error: "Missing CSRF header" });
   }
 
   next();
+});
+
+// Identity probe for the dashboard (returns nothing sensitive).
+app.get("/api/auth/status", (req, res) => {
+  res.json({
+    authEnabled: AUTH_ENABLED,
+    totpRequired: Boolean(TOTP_SECRET),
+    user: req.authUser ? { name: req.authUser.name, role: req.authUser.role } : { name: "local", role: "admin" },
+  });
 });
 
 /** Serializes a tunnel without its credential hash or one-time token. */
@@ -516,7 +597,8 @@ app.get("/api/status", (req, res) => {
   res.json({
     gateway: {
       status: "operational",
-      version: "EdgeProxy v1.0.0",
+      version: "OmegaProxy v1.0.0",
+      auth: { enabled: AUTH_ENABLED, totp: Boolean(TOTP_SECRET), users: API_USERS.length },
       node: os.hostname(),
       ip: HOST,
       ports: { controlPlane: PORT, tunnel: 4242 },
@@ -1331,9 +1413,13 @@ async function start() {
   }
 
   server.listen(PORT, HOST, () => {
-    console.log(`[EdgeProxy Server] Listening on http://${HOST}:${PORT} (control plane)`);
-    if (!API_KEY) {
-      console.log("[Auth] EDGEPROXY_API_KEY not set: loopback-only mode with CSRF header required.");
+    console.log(`[OmegaProxy Server] Listening on http://${HOST}:${PORT} (control plane)`);
+    if (!AUTH_ENABLED) {
+      console.log("[Auth] No API keys set: loopback-only mode with CSRF header required.");
+    } else {
+      console.log(
+        `[Auth] ${API_USERS.length} API user(s) configured, TOTP MFA ${TOTP_SECRET ? "required" : "disabled"}.`,
+      );
     }
     if (!GATEWAY_INTERNAL_SECRET) {
       console.log("[Gateway] EDGEPROXY_INTERNAL_SECRET not set: tunnel/cert IPC sync disabled.");

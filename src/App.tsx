@@ -133,16 +133,16 @@ export default function App() {
           host: `${l.subdomain}.edgeproxy.mesh`,
           subdomain: l.subdomain,
           clientIp: l.clientIp,
-          countryCode: 'UA',
-          userAgent: 'Mozilla/5.0 (OmegaProxy Agent)',
+          countryCode: '',
+          userAgent: '',
           statusCode: l.statusCode,
           durationMs: l.latencyMs,
-          edgeProcessingMs: 1.2,
-          tunnelTransitMs: Math.max(0.5, l.latencyMs * 0.4),
-          localServiceMs: Math.max(0.5, l.latencyMs * 0.5),
+          edgeProcessingMs: 0,
+          tunnelTransitMs: 0,
+          localServiceMs: 0,
           bytes: l.bytesOut || 128,
-          protocol: 'http2',
-          tlsCipher: 'TLS_AES_256_GCM_SHA384',
+          protocol: 'tcp',
+          tlsCipher: '',
           decision: l.blockedByShield ? 'rate_limited' : 'allowed',
           requestHeaders: { 'Host': `${l.subdomain}.edgeproxy.mesh`, 'User-Agent': 'OmegaProxy-Client/1.0' },
           responseHeaders: { 'Server': 'OmegaProxy-Mesh' },
@@ -175,16 +175,16 @@ export default function App() {
             host: `${l.subdomain}.edgeproxy.mesh`,
             subdomain: l.subdomain,
             clientIp: l.clientIp,
-            countryCode: 'UA',
-            userAgent: 'Mozilla/5.0 (OmegaProxy Agent)',
+            countryCode: '',
+            userAgent: '',
             statusCode: l.statusCode,
             durationMs: l.latencyMs,
-            edgeProcessingMs: 1.2,
-            tunnelTransitMs: Math.max(0.4, l.latencyMs * 0.3),
-            localServiceMs: Math.max(0.4, l.latencyMs * 0.6),
+            edgeProcessingMs: 0,
+            tunnelTransitMs: 0,
+            localServiceMs: 0,
             bytes: l.bytesOut || 128,
-            protocol: 'http2',
-            tlsCipher: 'TLS_AES_256_GCM_SHA384',
+            protocol: 'tcp',
+            tlsCipher: '',
             decision: l.blockedByShield ? 'rate_limited' : 'allowed',
             requestHeaders: { 'Host': `${l.subdomain}.edgeproxy.mesh` },
             responseHeaders: { 'Server': 'OmegaProxy-Mesh' },
@@ -416,7 +416,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[var(--paper)] text-[var(--ink)] flex flex-col font-[var(--sans)] selection:bg-[var(--accent)] selection:text-[var(--accent-ink)] grid-bg">
+    <div className="min-h-screen bg-[var(--bg)] text-[var(--text)] flex flex-col font-[var(--sans)]">
       {/* Top Navbar */}
       <Navbar
         currentTab={currentTab}
@@ -430,10 +430,11 @@ export default function App() {
         onToggleAttack={handleToggleAttack}
         theme={theme}
         setTheme={setTheme}
+        isWsConnected={isWsConnected}
       />
 
       {/* Main Content Area */}
-      <main className="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 space-y-6">
+      <main className="flex-1 max-w-[1440px] w-full mx-auto px-[var(--gutter)] py-6 space-y-6">
         {isTuiMode ? (
           <TerminalUI
             telemetry={telemetry}
@@ -522,17 +523,16 @@ export default function App() {
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-[var(--line)] py-4 px-6 text-center text-xs text-[var(--muted)] font-mono">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <footer className="border-t border-[var(--line)] py-4 px-[var(--gutter)] text-[11px] text-[var(--muted)] font-[var(--mono)]">
+        <div className="max-w-[1440px] mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <span className={`w-2 h-2 rounded-full ${isWsConnected ? 'bg-[var(--accent)]' : 'bg-[var(--warn)]'}`}></span>
-            <span>OmegaProxy — Go-based network infrastructure (vpn.how)</span>
-            <span className="text-[var(--faint)]">|</span>
-            <span className="text-[var(--muted)]">{isWsConnected ? 'WS Live' : 'Connecting WS...'}</span>
+            <span className={`w-1.5 h-1.5 ${isWsConnected ? 'bg-[var(--ok)]' : 'bg-[var(--warn)]'}`} />
+            <span>OmegaProxy - Go-based network infrastructure (vpn.how)</span>
+            <span className="text-[var(--faint)]">/</span>
+            <span className="uppercase tracking-wider">{isWsConnected ? 'WS LIVE' : 'WS OFFLINE'}</span>
           </div>
-          <div>
-            <span>Multiplexed TCP • TLS • Token Bucket • Observability</span>
-            <span className="text-[var(--faint)]">Made by ItOmegaDev</span>
+          <div className="uppercase tracking-wider text-[var(--faint)]">
+            Multiplexed TCP / TLS / Token Bucket / Observability
           </div>
         </div>
       </footer>

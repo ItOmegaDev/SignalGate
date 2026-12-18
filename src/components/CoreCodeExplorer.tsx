@@ -152,14 +152,14 @@ export const CoreCodeExplorer: React.FC<CoreCodeExplorerProps> = ({ language }) 
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="bg-[var(--paper-2)]/80 border border-[var(--line)] rounded-xl p-5 shadow-lg">
+ <div className="bg-[var(--paper-2)]/80 border border-[var(--line)] p-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <span className="p-2.5 rounded-lg bg-[var(--accent)]/10 border border-[var(--accent)] text-[var(--accent)]">
+ <span className="p-2.5 bg-[var(--accent)]/10 border border-[var(--accent)] text-[var(--accent)]">
               <Code2 className="w-5 h-5" />
             </span>
             <div>
-              <h1 className="text-xl font-bold text-white font-mono">{t.title}</h1>
+              <h1 className="text-xl font-bold text-[var(--text)] font-mono">{t.title}</h1>
               <p className="text-sm text-[var(--muted)] mt-0.5">{t.subtitle}</p>
             </div>
           </div>
@@ -167,16 +167,16 @@ export const CoreCodeExplorer: React.FC<CoreCodeExplorerProps> = ({ language }) 
           <div className="flex items-center gap-2">
             <button
               onClick={loadFiles}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--paper-2)] hover:bg-[var(--line)] text-[var(--ink-2)] text-xs font-mono transition-colors"
+ className="flex items-center gap-1.5 px-3 py-1.5 bg-[var(--paper-2)] hover:bg-[var(--line)] text-[var(--ink-2)] text-xs font-mono transition-colors"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
               <span>{t.refresh}</span>
             </button>
             <button
               onClick={copyCode}
-              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[var(--accent)] hover:bg-[var(--accent)] text-white text-xs font-mono font-bold transition-colors shadow-sm"
+ className="flex items-center gap-1.5 px-3.5 py-1.5 bg-[var(--signal)] hover:brightness-110 text-[var(--signal-ink)] text-xs font-mono font-bold transition-colors"
             >
-              {copied ? <Check className="w-3.5 h-3.5 text-white" /> : <Copy className="w-3.5 h-3.5" />}
+              {copied ? <Check className="w-3.5 h-3.5 text-[var(--text)]" /> : <Copy className="w-3.5 h-3.5" />}
               <span>{copied ? t.copied : t.copyCode}</span>
             </button>
           </div>
@@ -186,7 +186,7 @@ export const CoreCodeExplorer: React.FC<CoreCodeExplorerProps> = ({ language }) 
       {/* Explorer Split Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         {/* Left Sidebar: File Tree */}
-        <div className="lg:col-span-4 bg-[var(--paper-2)]/90 border border-[var(--line)] rounded-xl p-4 space-y-4 font-mono">
+ <div className="lg:col-span-4 bg-[var(--paper-2)]/90 border border-[var(--line)] p-4 space-y-4 font-mono">
           <div className="text-xs font-bold text-[var(--muted)] uppercase tracking-wider flex items-center gap-2">
             <Folder className="w-4 h-4 text-[var(--accent)]" />
             <span>{t.filesTree}</span>
@@ -205,7 +205,7 @@ export const CoreCodeExplorer: React.FC<CoreCodeExplorerProps> = ({ language }) 
                   <button
                     key={file}
                     onClick={() => setSelectedFile(file)}
-                    className={`w-full text-left px-3 py-2 rounded-lg text-xs flex items-center justify-between transition-all ${
+ className={`w-full text-left px-3 py-2 text-xs flex items-center justify-between transition-colors ${
                       isSel
                         ? 'bg-[var(--accent-soft)]/80 border border-[var(--accent)] text-[var(--accent)] font-bold'
                         : 'text-[var(--muted)] hover:bg-[var(--paper-2)]/70 hover:text-[var(--ink)]'
@@ -215,7 +215,7 @@ export const CoreCodeExplorer: React.FC<CoreCodeExplorerProps> = ({ language }) 
                       <FileCode className={`w-3.5 h-3.5 ${isSel ? 'text-[var(--accent)]' : 'text-[var(--muted)]'}`} />
                       <span className="truncate">{file.replace('gateway/', '')}</span>
                     </div>
-                    <span className="text-[10px] text-[var(--muted)] bg-[var(--paper)] px-1.5 py-0.5 rounded border border-[var(--line)]">
+ <span className="text-[10px] text-[var(--muted)] bg-[var(--paper)] px-1.5 py-0.5 border border-[var(--line)]">
                       Go
                     </span>
                   </button>
@@ -234,7 +234,7 @@ export const CoreCodeExplorer: React.FC<CoreCodeExplorerProps> = ({ language }) 
                   <button
                     key={file}
                     onClick={() => setSelectedFile(file)}
-                    className={`w-full text-left px-3 py-2 rounded-lg text-xs flex items-center justify-between transition-all ${
+ className={`w-full text-left px-3 py-2 text-xs flex items-center justify-between transition-colors ${
                       isSel
                         ? 'bg-[var(--warn)]/20 border border-[var(--warn)] text-[var(--warn)] font-bold'
                         : 'text-[var(--muted)] hover:bg-[var(--paper-2)]/70 hover:text-[var(--ink)]'
@@ -244,7 +244,7 @@ export const CoreCodeExplorer: React.FC<CoreCodeExplorerProps> = ({ language }) 
                       <FileCode className={`w-3.5 h-3.5 ${isSel ? 'text-[var(--warn)]' : 'text-[var(--muted)]'}`} />
                       <span className="truncate">{file.replace('agent/', '')}</span>
                     </div>
-                    <span className="text-[10px] text-[var(--muted)] bg-[var(--paper)] px-1.5 py-0.5 rounded border border-[var(--line)]">
+ <span className="text-[10px] text-[var(--muted)] bg-[var(--paper)] px-1.5 py-0.5 border border-[var(--line)]">
                       CLI
                     </span>
                   </button>
@@ -263,9 +263,9 @@ export const CoreCodeExplorer: React.FC<CoreCodeExplorerProps> = ({ language }) 
                   <button
                     key={file}
                     onClick={() => setSelectedFile(file)}
-                    className={`w-full text-left px-3 py-2 rounded-lg text-xs flex items-center justify-between transition-all ${
+ className={`w-full text-left px-3 py-2 text-xs flex items-center justify-between transition-colors ${
                       isSel
-                        ? 'bg-[var(--info)]/20 border border-cyan-500/50 text-[var(--info)] font-bold'
+                        ? 'bg-[var(--info)]/20 border border-[var(--signal)]/50 text-[var(--info)] font-bold'
                         : 'text-[var(--muted)] hover:bg-[var(--paper-2)]/70 hover:text-[var(--ink)]'
                     }`}
                   >
@@ -273,7 +273,7 @@ export const CoreCodeExplorer: React.FC<CoreCodeExplorerProps> = ({ language }) 
                       <FileCode className={`w-3.5 h-3.5 ${isSel ? 'text-[var(--info)]' : 'text-[var(--muted)]'}`} />
                       <span className="truncate">{file.replace('db/', '')}</span>
                     </div>
-                    <span className="text-[10px] text-[var(--muted)] bg-[var(--paper)] px-1.5 py-0.5 rounded border border-[var(--line)]">
+ <span className="text-[10px] text-[var(--muted)] bg-[var(--paper)] px-1.5 py-0.5 border border-[var(--line)]">
                       SQL
                     </span>
                   </button>
@@ -283,14 +283,14 @@ export const CoreCodeExplorer: React.FC<CoreCodeExplorerProps> = ({ language }) 
         </div>
 
         {/* Right Editor View: Code & Details */}
-        <div className="lg:col-span-8 bg-[var(--paper-2)]/90 border border-[var(--line)] rounded-xl p-5 space-y-4 font-mono">
+ <div className="lg:col-span-8 bg-[var(--paper-2)]/90 border border-[var(--line)] p-5 space-y-4 font-mono">
           {/* File Header & Badge */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[var(--line)] pb-3">
             <div className="flex items-center gap-2">
               <FileCode className="w-4 h-4 text-[var(--accent)]" />
-              <span className="text-sm font-bold text-white">{selectedFile}</span>
+              <span className="text-sm font-bold text-[var(--text)]">{selectedFile}</span>
               {fileDescriptions[selectedFile] && (
-                <span className="text-[10px] px-2 py-0.5 rounded bg-[var(--accent)]/20 text-[var(--accent)] border border-[var(--accent)]">
+ <span className="text-[10px] px-2 py-0.5 bg-[var(--accent)]/20 text-[var(--accent)] border border-[var(--accent)]">
                   {fileDescriptions[selectedFile].badge}
                 </span>
               )}
@@ -298,7 +298,7 @@ export const CoreCodeExplorer: React.FC<CoreCodeExplorerProps> = ({ language }) 
 
             <button
               onClick={copyCode}
-              className="text-[var(--muted)] hover:text-white text-xs flex items-center gap-1.5 self-start sm:self-auto"
+              className="text-[var(--muted)] hover:text-[var(--text)] text-xs flex items-center gap-1.5 self-start sm:self-auto"
             >
               {copied ? <Check className="w-3.5 h-3.5 text-[var(--accent)]" /> : <Copy className="w-3.5 h-3.5" />}
               <span>{copied ? t.copied : t.copyCode}</span>
@@ -307,13 +307,13 @@ export const CoreCodeExplorer: React.FC<CoreCodeExplorerProps> = ({ language }) 
 
           {/* Description */}
           {fileDescriptions[selectedFile] && (
-            <p className="text-xs text-[var(--ink-2)] bg-[var(--paper)]/80 p-3 rounded-lg border border-[var(--line)]/80 leading-relaxed">
+ <p className="text-xs text-[var(--ink-2)] bg-[var(--paper)]/80 p-3 border border-[var(--line)]/80 leading-relaxed">
               {language === 'ua' ? fileDescriptions[selectedFile].ua : fileDescriptions[selectedFile].en}
             </p>
           )}
 
           {/* Code Viewer */}
-          <div className="bg-[var(--paper)] border border-[var(--line)]/90 rounded-lg p-4 overflow-x-auto max-h-[540px]">
+ <div className="bg-[var(--paper)] border border-[var(--line)]/90 p-4 overflow-x-auto max-h-[540px]">
             <pre className="text-xs text-[var(--accent)]/90 font-mono leading-relaxed whitespace-pre">
               {files[selectedFile] || '// Loading source file from Go core...'}
             </pre>

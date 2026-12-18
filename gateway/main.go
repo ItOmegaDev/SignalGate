@@ -43,7 +43,7 @@ func main() {
 	internalAddr := flag.String("internal-addr", envOrDefault("EDGEPROXY_INTERNAL_ADDR", "127.0.0.1:8081"), "Private control-plane IPC address")
 	internalSecret := flag.String("internal-secret", os.Getenv("EDGEPROXY_INTERNAL_SECRET"), "Shared secret for private control-plane IPC (required to enable it)")
 	certDir := flag.String("cert-dir", "./certs", "Directory for TLS certificates")
-	tunnelTLS := flag.Bool("tunnel-tls", false, "Enable TLS on the tunnel listener")
+	tunnelTLS := flag.Bool("tunnel-tls", true, "Enable TLS on the tunnel listener (disable only for local debugging)")
 	tunnelCert := flag.String("tunnel-cert", "", "Path to PEM certificate for the tunnel listener (defaults to generated self-signed)")
 	tunnelKey := flag.String("tunnel-key", "", "Path to PEM private key for the tunnel listener")
 	tunnelCA := flag.String("tunnel-ca", "", "Path to CA bundle to verify agent client certificates (optional, enables mTLS)")

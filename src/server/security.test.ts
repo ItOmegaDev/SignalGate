@@ -10,6 +10,10 @@ import {
   isAllowedCollection,
   redactSecrets,
   isValidIp,
+  parseApiUsers,
+  base32Decode,
+  generateTotp,
+  verifyTotp,
 } from "./security.ts";
 
 test("generateToken produces unique prefixed 256-bit tokens", () => {
@@ -86,9 +90,45 @@ test("redactSecrets removes credentials recursively", () => {
   assert.equal(output.list[0].value, 2);
 });
 
-test("isValidIp rejects junk", () => {
+test("isValidIp rejects junk and out-of-range octets", () => {
   assert.equal(isValidIp("127.0.0.1"), true);
+  assert.equal(isValidIp("255.255.255.255"), true);
   assert.equal(isValidIp("::1"), true);
+  assert.equal(isValidIp("2001:db8::1"), true);
+  assert.equal(isValidIp("256.0.0.1"), false);
+  assert.equal(isValidIp("1.2.3"), false);
+  assert.equal(isValidIp("1::2::3"), false);
   assert.equal(isValidIp("not-an-ip"), false);
+  assert.equal(isValidIp(""), false);
+  assert.equal(isValidIp(" 10.0.0.1 "), true);
   assert.equal(isValidIp(123), false);
+});
+
+test("parseApiUsers accepts named keys with roles and drops invalid entries", () => {
+  const keyA = "a".repeat(32);
+  const keyB = "b".repeat(32);
+  const users = parseApiUsers(
+    `admin:${keyA}:admin, viewer:${keyB}:viewer, broken, short:abc:admin, admin:${"c".repeat(32)}:admin`,
+  );
+  assert.equal(users.length, 2);
+  assert.deepEqual(users[0], { name: "admin", key: keyA, role: "admin" });
+  assert.deepEqual(users[1], { name: "viewer", key: keyB, role: "viewer" });
+  assert.deepEqual(parseApiUsers(undefined), []);
+});
+
+test("base32Decode decodes RFC 4648 test vector", () => {
+  assert.equal(base32Decode("MZXW6===").toString("utf8"), "foo");
+  assert.throws(() => base32Decode("not-base32!"));
+});
+
+test("TOTP matches RFC 6238 SHA-1 vector (time=59s)", () => {
+  // Secret "12345678901234567890" in base32.
+  const rfcVector = "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ";
+  assert.equal(generateTotp(rfcVector, 59_000), "287082");
+  assert.equal(verifyTotp(rfcVector, "287082", 59_000), true);
+  assert.equal(verifyTotp(rfcVector, "287082", 89_000), true, "one 30s step skew allowed");
+  assert.equal(verifyTotp(rfcVector, "000000", 59_000), false);
+  assert.equal(verifyTotp(rfcVector, "28708", 59_000), false);
+  assert.equal(verifyTotp(rfcVector, undefined, 59_000), false);
+  assert.equal(verifyTotp("short", "123456", 59_000), false);
 });
