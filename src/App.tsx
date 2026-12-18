@@ -416,23 +416,20 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[var(--bg)] text-[var(--text)] flex flex-col font-[var(--sans)]">
-      {/* Top Navbar */}
-      <Navbar
-        currentTab={currentTab}
-        setCurrentTab={setCurrentTab}
-        telemetry={telemetry}
-        isTuiMode={isTuiMode}
-        setIsTuiMode={setIsTuiMode}
-        language={language}
-        setLanguage={setLanguage}
-        isAttackActive={isAttackActive}
-        onToggleAttack={handleToggleAttack}
-        theme={theme}
-        setTheme={setTheme}
-        isWsConnected={isWsConnected}
-      />
-
+    <Navbar
+      currentTab={currentTab}
+      setCurrentTab={setCurrentTab}
+      telemetry={telemetry}
+      isTuiMode={isTuiMode}
+      setIsTuiMode={setIsTuiMode}
+      language={language}
+      setLanguage={setLanguage}
+      isAttackActive={isAttackActive}
+      onToggleAttack={handleToggleAttack}
+      theme={theme}
+      setTheme={setTheme}
+      isWsConnected={isWsConnected}
+    >
       {/* Main Content Area */}
       <main className="flex-1 max-w-[1440px] w-full mx-auto px-[var(--gutter)] py-6">
         <div key={isTuiMode ? 'tui' : currentTab} className="view-enter">
@@ -538,6 +535,6 @@ export default function App() {
           </div>
         </div>
       </footer>
-    </div>
+    </Navbar>
   );
 }

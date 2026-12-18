@@ -538,3 +538,23 @@ button:active {
   .trace-stage.is-active { transform: none; }
   .flow-connector .flow-packet { display: none; }
 }
+
+/* Sidebar nav active rail: left signal bar grows via scaleY. */
+.nav-side {
+  position: relative;
+}
+.nav-side::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--signal);
+  transform: scaleY(0);
+  transform-origin: top center;
+  transition: transform 0.22s var(--ease);
+}
+.nav-side[data-active="true"]::after {
+  transform: scaleY(1);
+}
