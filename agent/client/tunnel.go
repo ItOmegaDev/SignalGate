@@ -232,17 +232,19 @@ func (c *TunnelClient) Start() error {
 
 		case FrameSyn:
 			// Open a new stream: payload carries request headers (and maybe body).
+			// Start the reader before writing: io.Pipe is unbuffered, so writing
+			// first from this loop would block forever until the stream reads.
 			pr, pw := io.Pipe()
 			c.streamPipesMu.Lock()
 			c.streamPipes[streamID] = pw
 			c.streamPipesMu.Unlock()
+			c.collector.StreamStarted()
+			go c.handleStream(streamID, pr, pw)
 			if len(payload) > 0 {
 				if _, err := pw.Write(payload); err != nil {
 					log.Printf("[AGENT] Failed writing request headers for stream %d: %v", streamID, err)
 				}
 			}
-			c.collector.StreamStarted()
-			go c.handleStream(streamID, pr, pw)
 
 		case FrameData:
 			// Body chunk for an existing stream.
